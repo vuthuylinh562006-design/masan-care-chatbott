@@ -36,7 +36,7 @@ GOI_Y_O_NHAP = "Nhập câu hỏi của bạn..."
 HOTLINE = "1800 6068"
 MAU_CHU_DAO = "#005BAA"
 LOGO = "logo.png"
-BAT_NOEL_MAC_DINH = True
+CHU_DE_MAC_DINH = "noel"  # "noel", "tet" hoặc "thuong"
 HIEN_LOI_CHI_TIET = True
 MAX_KY_TU_SO_TAY = 16000  # giữ system prompt gọn để API phản hồi cực nhanh
 # =====================================================================================
@@ -49,9 +49,16 @@ THU_MUC = Path(__file__).parent
 
 TU_KHOA_NOEL = (
     "noel", "giáng sinh", "giang sinh", "xmas", "christmas",
-    "ông già noel", "ong gia noel", "cây thông", "quà noel", "tuyết rơi", "mùa đông",
+    "ông già noel", "ong gia noel", "cây thông", "quà noel", "tuyết rơi",
 )
-LENH_TAT_NOEL = ("tắt noel", "tat noel", "tắt giáng sinh", "tat giang sinh", "off xmas")
+TU_KHOA_TET = (
+    "tết", "tet", "năm mới", "nam moi", "xuân", "xuan",
+    "lì xì", "li xi", "hoa mai", "hoa đào", "bánh chưng", "chúc mừng năm mới",
+)
+LENH_TAT_HIEU_UNG = (
+    "tắt noel", "tat noel", "tắt tết", "tat tet",
+    "tắt hiệu ứng", "tat hieu ung", "mặc định", "mac dinh", "off",
+)
 
 SANTA_SVG = (
     '<svg class="santa-svg" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg">'
@@ -79,14 +86,15 @@ def mau_chu_tren(mau_nen):
     return "#ffffff" if (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.05) else "#111214"
 
 
-def co_chu_de_noel(van_ban: str) -> bool:
-    s = (van_ban or "").lower()
-    return any(k in s for k in TU_KHOA_NOEL)
-
-
-def la_lenh_tat_noel(van_ban: str) -> bool:
+def nhan_dien_chu_de(van_ban: str):
     s = (van_ban or "").strip().lower()
-    return any(k in s for k in LENH_TAT_NOEL)
+    if any(k in s for k in LENH_TAT_HIEU_UNG):
+        return "thuong"
+    if any(k in s for k in TU_KHOA_TET):
+        return "tet"
+    if any(k in s for k in TU_KHOA_NOEL):
+        return "noel"
+    return None
 
 
 assert mau_chu_tren("#0F6E5C") == "#ffffff" and mau_chu_tren("#F5C542") == "#111214"
@@ -95,37 +103,81 @@ if not re.fullmatch(r"#[0-9A-Fa-f]{6}", MAU_CHU_DAO):
     MAU_CHU_DAO = "#0F6E5C"
 CO_LOGO = bool(LOGO) and (THU_MUC / LOGO).is_file()
 CHU_DAI_DIEN = html.escape(TEN_CONG_TY.strip()[:1].upper() or "?")
-MAU_CHU = mau_chu_tren(MAU_CHU_DAO)
 
-if "che_do_noel" not in st.session_state:
-    st.session_state.che_do_noel = BAT_NOEL_MAC_DINH
+if "chu_de" not in st.session_state:
+    st.session_state.chu_de = CHU_DE_MAC_DINH if CHU_DE_MAC_DINH in ("noel", "tet", "thuong") else "noel"
 
-noel = st.session_state.che_do_noel
-nhan_hien_tai = "#b91c1c" if noel else MAU_CHU_DAO
+chu_de = st.session_state.chu_de
+la_noel = chu_de == "noel"
+la_tet = chu_de == "tet"
+co_le_hoi = la_noel or la_tet
+
+if la_noel:
+    nhan_hien_tai = "#b91c1c"
+    nen_css = "#f6f9fc"
+    the_css = "rgba(255, 255, 255, 0.90)"
+    bong_bot_css = "rgba(238, 245, 252, 0.96)"
+    duong_css = "rgba(15, 45, 78, 0.12)"
+    chu_css = "#0f2438"
+    chu_phu_css = "#3b556e"
+    chu_mo_css = "#647c94"
+    cham_css = "#dc2626"
+    app_bg_css = (
+        "radial-gradient(ellipse 90% 45% at 15% 0%, rgba(186, 230, 253, 0.55), transparent 62%),"
+        "radial-gradient(ellipse 80% 42% at 88% 6%, rgba(254, 202, 202, 0.32), transparent 60%),"
+        "radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.95), transparent 55%),"
+        "linear-gradient(180deg, #eef5fb 0%, #f8fbff 55%, #ffffff 100%)"
+    )
+    user_bubble_css = "linear-gradient(135deg, #dc2626 0%, #991b1b 100%)"
+    bottom_bg_css = "rgba(246, 249, 252, 0.92)"
+elif la_tet:
+    nhan_hien_tai = "#c81e1e"
+    nen_css = "#fff9ef"
+    the_css = "rgba(255, 252, 244, 0.92)"
+    bong_bot_css = "rgba(254, 243, 199, 0.72)"
+    duong_css = "rgba(180, 83, 9, 0.18)"
+    chu_css = "#3b130c"
+    chu_phu_css = "#7c2d12"
+    chu_mo_css = "#9a3412"
+    cham_css = "#eab308"
+    app_bg_css = (
+        "radial-gradient(ellipse 90% 45% at 15% 0%, rgba(254, 240, 138, 0.58), transparent 62%),"
+        "radial-gradient(ellipse 80% 42% at 88% 6%, rgba(254, 202, 202, 0.45), transparent 60%),"
+        "radial-gradient(circle at 50% 100%, rgba(253, 230, 138, 0.42), transparent 55%),"
+        "linear-gradient(180deg, #fff5e4 0%, #fffbeb 55%, #fff7ed 100%)"
+    )
+    user_bubble_css = "linear-gradient(135deg, #dc2626 0%, #b45309 100%)"
+    bottom_bg_css = "rgba(255, 249, 239, 0.92)"
+else:
+    nhan_hien_tai = MAU_CHU_DAO
+    nen_css = "#f4f4f5"
+    the_css = "#ffffff"
+    bong_bot_css = "#ececee"
+    duong_css = "rgba(17,18,20,.08)"
+    chu_css = "#17181a"
+    chu_phu_css = "#55575d"
+    chu_mo_css = "#74767c"
+    cham_css = "#16a34a"
+    app_bg_css = "var(--nen)"
+    user_bubble_css = "var(--nhan)"
+    bottom_bg_css = "var(--nen)"
+
 chu_tren_nhan_hien_tai = mau_chu_tren(nhan_hien_tai)
 
 st.markdown(f"""
 <style>
 :root {{
   --nhan: {nhan_hien_tai}; --chu-tren-nhan: {chu_tren_nhan_hien_tai};
-  --nen: {"#f6f9fc" if noel else "#f4f4f5"};
-  --the: {"rgba(255, 255, 255, 0.90)" if noel else "#ffffff"};
-  --bong-bot: {"rgba(238, 245, 252, 0.96)" if noel else "#ececee"};
-  --duong: {"rgba(15, 45, 78, 0.12)" if noel else "rgba(17,18,20,.08)"};
-  --chu: {"#0f2438" if noel else "#17181a"};
-  --chu-phu: {"#3b556e" if noel else "#55575d"};
-  --chu-mo: {"#647c94" if noel else "#74767c"};
+  --nen: {nen_css};
+  --the: {the_css};
+  --bong-bot: {bong_bot_css};
+  --duong: {duong_css};
+  --chu: {chu_css};
+  --chu-phu: {chu_phu_css};
+  --chu-mo: {chu_mo_css};
   --cong: cubic-bezier(.22,1,.36,1);
 }}
-.stApp {{
-  background: {
-    "radial-gradient(ellipse 90% 45% at 15% 0%, rgba(186, 230, 253, 0.55), transparent 62%),"
-    "radial-gradient(ellipse 80% 42% at 88% 6%, rgba(254, 202, 202, 0.32), transparent 60%),"
-    "radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.95), transparent 55%),"
-    "linear-gradient(180deg, #eef5fb 0%, #f8fbff 55%, #ffffff 100%)"
-    if noel else "var(--nen)"
-  };
-}}
+.stApp {{ background: {app_bg_css}; }}
 header[data-testid="stHeader"] {{ display: none; }}
 .block-container {{ padding: 0 16px 24px; max-width: 760px; position: relative; z-index: 2; }}
 
@@ -133,7 +185,7 @@ header[data-testid="stHeader"] {{ display: none; }}
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
   margin: 0 -16px 8px; padding: 12px 16px; background: var(--the);
   backdrop-filter: blur(14px); border-bottom: 1px solid var(--duong);
-  {"box-shadow: 0 8px 24px rgba(15, 45, 78, 0.08), inset 0 -1px 0 rgba(185, 28, 28, 0.16);" if noel else ""}
+  {"box-shadow: 0 8px 24px rgba(15, 45, 78, 0.08), inset 0 -1px 0 rgba(185, 28, 28, 0.16);" if co_le_hoi else ""}
 }}
 .dai-dien {{ width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center;
   background: var(--nhan); color: var(--chu-tren-nhan); font-weight: 600; font-size: 17px; overflow: hidden; }}
@@ -142,7 +194,7 @@ header[data-testid="stHeader"] {{ display: none; }}
 .dau-chat .ten, .dau-chat .trang-thai {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .dau-chat .ten {{ font-size: 16px; font-weight: 600; color: var(--chu); line-height: 20px; }}
 .dau-chat .trang-thai {{ font-size: 13px; color: var(--chu-mo); line-height: 18px; display: block; }}
-.dau-chat .cham {{ display: inline-block; margin-right: 6px; vertical-align: 1px; width: 8px; height: 8px; border-radius: 50%; background: {"#dc2626" if noel else "#16a34a"}; }}
+.dau-chat .cham {{ display: inline-block; margin-right: 6px; vertical-align: 1px; width: 8px; height: 8px; border-radius: 50%; background: {cham_css}; }}
 .dau-chat .goi {{ margin-left: auto; flex: none; white-space: nowrap; font-size: 13px; color: var(--chu-phu); text-decoration: none;
   padding: 6px 12px; border: 1px solid var(--duong); border-radius: 8px; transition: background-color .15s var(--cong); }}
 .dau-chat .goi:hover {{ background: rgba(15, 45, 78, 0.05); }}
@@ -152,14 +204,14 @@ header[data-testid="stHeader"] {{ display: none; }}
 [data-testid="stChatMessageContent"] {{
   max-width: 78%; flex: 0 1 auto; margin: 0 !important; padding: 8px 14px; border-radius: 18px;
   background: var(--bong-bot); color: var(--chu); border: 1px solid var(--duong);
-  {"box-shadow: 0 6px 18px rgba(15, 45, 78, 0.06);" if noel else ""}
+  {"box-shadow: 0 6px 18px rgba(15, 45, 78, 0.06);" if co_le_hoi else ""}
 }}
 [data-testid="stChatMessageContent"] p {{ font-size: 15px; line-height: 22px; margin: 0 0 6px; }}
 [data-testid="stChatMessageContent"] p:last-child {{ margin-bottom: 0; }}
 [data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {{ flex-direction: row-reverse; }}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {{
-  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: #ffffff; border-color: rgba(255,255,255,.35); }}
+  background: {user_bubble_css}; color: #ffffff; border-color: rgba(255,255,255,.35); }}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] * {{
   color: #ffffff; }}
 [data-testid="stChatMessageAvatarUser"] {{ display: none; }}
@@ -172,82 +224,110 @@ header[data-testid="stHeader"] {{ display: none; }}
 
 .st-key-goi-y {{ padding-left: 36px; gap: 8px; }}
 .st-key-goi-y button {{ border-radius: 18px; min-height: 36px; padding: 6px 14px; background: var(--the);
-  border: 1px solid rgba(185, 28, 28, 0.35); color: var(--chu); font-size: 14px;
+  border: 1px solid {"rgba(180, 83, 9, 0.35)" if la_tet else "rgba(185, 28, 28, 0.35)"}; color: var(--chu); font-size: 14px;
   transition: background-color .15s var(--cong), transform .15s var(--cong); }}
-.st-key-goi-y button:hover {{ background: rgba(220, 38, 38, 0.08); border-color: #b91c1c; color: var(--chu); }}
+.st-key-goi-y button:hover {{ background: {"rgba(245, 158, 11, 0.14)" if la_tet else "rgba(220, 38, 38, 0.08)"}; border-color: var(--nhan); color: var(--chu); }}
 .st-key-goi-y button:active {{ transform: scale(.98); }}
 .st-key-goi-y button p {{ font-size: 14px; }}
 
-.st-key-nut-noel button, .st-key-nut-reset button {{
+.st-key-nut-noel button, .st-key-nut-tet button, .st-key-nut-thuong button, .st-key-nut-reset button {{
   border-radius: 999px; border: 1px solid var(--duong); background: var(--the);
   color: var(--chu); font-size: 12px; padding: 2px 10px; min-height: 30px;
 }}
 
-[data-testid="stBottom"] > div {{ background: {"rgba(246, 249, 252, 0.92)" if noel else "var(--nen)"}; }}
+[data-testid="stBottom"] > div {{ background: {bottom_bg_css}; }}
 [data-testid="stChatInput"] > div {{ border-radius: 22px; background: #ffffff; border: 1px solid var(--duong); }}
-[data-testid="stChatInput"]:focus-within > div {{ border-color: {"#b91c1c" if noel else "var(--nhan)"}; }}
+[data-testid="stChatInput"]:focus-within > div {{ border-color: var(--nhan); }}
 [data-testid="stChatInputSubmitButton"] {{ background: var(--nhan) !important; color: var(--chu-tren-nhan) !important; border-radius: 50%; }}
 .chu-thich {{ text-align: center; font-size: 12px; line-height: 16px; color: var(--chu-mo); margin-top: 16px; }}
 
-.noel-bg {{ position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }}
+/* Bầu trời & mặt đất lễ hội */
+.le-hoi-bg {{ position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }}
 .sao {{
-  position: absolute; border-radius: 50%; background: rgba(56, 189, 248, 0.55);
+  position: absolute; border-radius: 50%;
+  background: {"rgba(245, 158, 11, 0.65)" if la_tet else "rgba(56, 189, 248, 0.55)"};
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.95); animation: lap-lanh ease-in-out infinite;
 }}
-.doi-tuyet {{
+.doi-nen {{
   position: fixed; left: -12%; right: -12%; bottom: -56px; height: 155px;
-  background: radial-gradient(65% 95% at 20% 35%, #ffffff 0%, rgba(255,255,255,0.85) 65%, transparent 100%),
-              radial-gradient(75% 95% at 80% 40%, rgba(224, 242, 254, 0.92) 0%, transparent 72%);
+  background: {
+    "radial-gradient(65% 95% at 20% 35%, rgba(254, 243, 199, 0.95) 0%, rgba(253, 230, 138, 0.72) 65%, transparent 100%),"
+    "radial-gradient(75% 95% at 80% 40%, rgba(254, 202, 202, 0.78) 0%, transparent 72%)"
+    if la_tet else
+    "radial-gradient(65% 95% at 20% 35%, #ffffff 0%, rgba(255,255,255,0.85) 65%, transparent 100%),"
+    "radial-gradient(75% 95% at 80% 40%, rgba(224, 242, 254, 0.92) 0%, transparent 72%)"
+  };
   border-top-left-radius: 65%; border-top-right-radius: 55%;
   box-shadow: 0 -10px 30px rgba(148, 163, 184, 0.14);
 }}
-@keyframes lap-lanh {{ 0%, 100% {{ opacity: .25; transform: scale(.85); }} 50% {{ opacity: .9; transform: scale(1.25); }} }}
+@keyframes lap-lanh {{ 0%, 100% {{ opacity: .25; transform: scale(.85); }} 50% {{ opacity: .92; transform: scale(1.25); }} }}
 
-.tuyet-lop {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
-.bong-tuyet {{
-  position: absolute; top: -12px; color: #7dd3fc;
-  text-shadow: 0 1px 4px rgba(14, 116, 144, 0.18); animation: roi linear infinite; user-select: none;
+/* Tuyết rơi (Noel) / Hoa mai hoa đào rơi (Tết) */
+.roi-lop {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
+.hat-roi {{
+  position: absolute; top: -16px;
+  color: {"#f59e0b" if la_tet else "#7dd3fc"};
+  text-shadow: 0 1px 4px rgba(14, 116, 144, 0.16);
+  animation: roi linear infinite; user-select: none;
 }}
 @keyframes roi {{
   0% {{ transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }}
-  12% {{ opacity: .85; }}
-  100% {{ transform: translate3d(32px, 108vh, 0) rotate(360deg); opacity: .2; }}
+  12% {{ opacity: .9; }}
+  100% {{ transform: translate3d(34px, 108vh, 0) rotate(360deg); opacity: .25; }}
 }}
 
-/* Đoàn tuần lộc chạy giữa màn hình */
-.tuan-loc-giua {{
-  position: fixed; top: 48%; left: -320px; z-index: 1;
-  display: flex; align-items: center; gap: 14px;
-  pointer-events: none; user-select: none;
-  opacity: .78; filter: drop-shadow(0 8px 16px rgba(15, 45, 78, 0.16));
-  animation: tuan-loc-chay 16s linear infinite;
+/* Đoàn diễu hành thẳng hàng, đồng bộ 1 lượt ở giữa màn hình */
+.doan-giua {{
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  pointer-events: none;
+  user-select: none;
+  opacity: .84;
+  will-change: transform;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 8px 16px rgba(15, 45, 78, 0.16));
+  animation: doan-chay 18s linear infinite;
 }}
-.tuan-loc-con {{
-  display: inline-block; font-size: 38px;
-  animation: nuoc-kieu .42s ease-in-out infinite alternate;
+.doan-xe {{
+  font-size: 36px;
+  line-height: 1;
+  flex: none;
 }}
-.tuan-loc-con:nth-child(2) {{ animation-delay: .12s; font-size: 42px; }}
-.tuan-loc-con:nth-child(3) {{ animation-delay: .24s; font-size: 36px; }}
-.tuan-loc-xe {{ font-size: 34px; margin-right: 4px; }}
-@keyframes tuan-loc-chay {{
-  0% {{ transform: translate3d(-120px, 0, 0); }}
-  50% {{ transform: translate3d(56vw, -18px, 0); }}
-  100% {{ transform: translate3d(125vw, 6px, 0); }}
+.doan-con {{
+  font-size: 36px;
+  line-height: 1;
+  flex: none;
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: buoc-deu 0.65s ease-in-out infinite;
 }}
-@keyframes nuoc-kieu {{
-  0% {{ transform: translateY(0) rotate(-4deg); }}
-  100% {{ transform: translateY(-9px) rotate(5deg); }}
+.doan-con:nth-child(3) {{ animation-delay: 0.08s; }}
+.doan-con:nth-child(4) {{ animation-delay: 0.16s; }}
+
+@keyframes doan-chay {{
+  0%   {{ transform: translate3d(-340px, -50%, 0); }}
+  100% {{ transform: translate3d(calc(100vw + 80px), -50%, 0); }}
+}}
+@keyframes buoc-deu {{
+  0%, 100% {{ transform: translateY(0) rotate(0deg); }}
+  50%      {{ transform: translateY(-4px) rotate(2deg); }}
 }}
 
-.santa-nen {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
+/* Nhân vật nền dưới & góc phải */
+.nen-duoi {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
 .santa-bay {{
   position: fixed; bottom: 26px; left: -210px; display: flex; align-items: center; gap: 8px;
   opacity: .72; filter: drop-shadow(0 8px 16px rgba(15, 45, 78, 0.16));
   animation: santa-luot 20s linear infinite; user-select: none;
 }}
 .santa-svg {{ width: 132px; height: auto; }}
-.cay-thong-goc {{
-  position: fixed; bottom: 12px; right: 18px; font-size: 56px; opacity: .65;
+.bieu-tuong-goc {{
+  position: fixed; bottom: 12px; right: 18px; font-size: 54px; opacity: .72;
   filter: drop-shadow(0 6px 14px rgba(15, 45, 78, 0.16)); user-select: none;
 }}
 @keyframes santa-luot {{
@@ -258,33 +338,63 @@ header[data-testid="stHeader"] {{ display: none; }}
 </style>
 """, unsafe_allow_html=True)
 
-if noel:
+if co_le_hoi:
     cac_sao = "".join(
         f'<span class="sao" style="left:{(i * 19 + 5) % 97}%;top:{(i * 13 + 4) % 58}%;'
         f'width:{2 + (i % 3)}px;height:{2 + (i % 3)}px;'
         f'animation-duration:{2.2 + (i % 5) * 0.8}s;animation-delay:-{(i * 0.7) % 4:.1f}s;"></span>'
         for i in range(24)
     )
-    bong_tuyet = "".join(
-        f'<span class="bong-tuyet" style="left:{(i * 7 + 3) % 98}%;'
-        f'font-size:{11 + (i % 4) * 5}px;'
-        f'animation-duration:{7 + (i % 6) * 2}s;'
-        f'animation-delay:-{(i * 1.3) % 9:.1f}s;">{"✦" if i % 9 == 0 else "❄"}</span>'
-        for i in range(30)
-    )
+    if la_noel:
+        hat_roi = "".join(
+            f'<span class="hat-roi" style="left:{(i * 7 + 3) % 98}%;'
+            f'font-size:{11 + (i % 4) * 5}px;'
+            f'animation-duration:{7 + (i % 6) * 2}s;'
+            f'animation-delay:-{(i * 1.3) % 9:.1f}s;">{"✦" if i % 9 == 0 else "❄"}</span>'
+            for i in range(30)
+        )
+        doan_html = (
+            '<div class="doan-giua" aria-hidden="true">'
+            '  <span class="doan-xe">🛷</span>'
+            '  <span class="doan-con">🦌</span>'
+            '  <span class="doan-con">🦌</span>'
+            '  <span class="doan-con">🦌</span>'
+            '</div>'
+        )
+        nen_duoi_html = (
+            f'<div class="nen-duoi" aria-hidden="true">'
+            f'  <div class="santa-bay">{SANTA_SVG}</div>'
+            f'  <div class="bieu-tuong-goc">🎄</div>'
+            f'</div>'
+        )
+    else:
+        bieu_tuong_tet = ("🌸", "🌼", "✨", "🧧")
+        hat_roi = "".join(
+            f'<span class="hat-roi" style="left:{(i * 7 + 3) % 98}%;'
+            f'font-size:{13 + (i % 4) * 4}px;'
+            f'animation-duration:{7 + (i % 6) * 2}s;'
+            f'animation-delay:-{(i * 1.3) % 9:.1f}s;">{bieu_tuong_tet[i % 4]}</span>'
+            for i in range(28)
+        )
+        doan_html = (
+            '<div class="doan-giua" aria-hidden="true">'
+            '  <span class="doan-xe">🏮</span>'
+            '  <span class="doan-con">🦁</span>'
+            '  <span class="doan-con">🥁</span>'
+            '  <span class="doan-con">🧧</span>'
+            '</div>'
+        )
+        nen_duoi_html = (
+            '<div class="nen-duoi" aria-hidden="true">'
+            '  <div class="bieu-tuong-goc">🌸🎍</div>'
+            '</div>'
+        )
+
     st.markdown(
-        f'<div class="noel-bg" aria-hidden="true">{cac_sao}<div class="doi-tuyet"></div></div>'
-        f'<div class="tuyet-lop" aria-hidden="true">{bong_tuyet}</div>'
-        f'<div class="tuan-loc-giua" aria-hidden="true">'
-        f'  <span class="tuan-loc-xe">🛷</span>'
-        f'  <span class="tuan-loc-con">🦌</span>'
-        f'  <span class="tuan-loc-con">🦌</span>'
-        f'  <span class="tuan-loc-con">🦌</span>'
-        f'</div>'
-        f'<div class="santa-nen" aria-hidden="true">'
-        f'  <div class="santa-bay">{SANTA_SVG}</div>'
-        f'  <div class="cay-thong-goc">🎄</div>'
-        f'</div>',
+        f'<div class="le-hoi-bg" aria-hidden="true">{cac_sao}<div class="doi-nen"></div></div>'
+        f'<div class="roi-lop" aria-hidden="true">{hat_roi}</div>'
+        f'{doan_html}'
+        f'{nen_duoi_html}',
         unsafe_allow_html=True,
     )
 
@@ -292,26 +402,27 @@ components.html(
     f"""
     <script>
     (function () {{
-      const enabled = {str(noel).lower()};
+      const theme = "{chu_de}";
+      const enabled = theme === "noel" || theme === "tet";
       const win = window.parent;
       const doc = win && win.document;
       if (!doc || !doc.body) return;
 
-      if (win.__noelCursorCleanup) {{
-        win.__noelCursorCleanup();
-        win.__noelCursorCleanup = null;
+      if (win.__leHoiCursorCleanup) {{
+        win.__leHoiCursorCleanup();
+        win.__leHoiCursorCleanup = null;
       }}
       if (!enabled) return;
 
       const style = doc.createElement("style");
-      style.id = "noel-cursor-style";
+      style.id = "le-hoi-cursor-style";
       style.textContent = `
-        #noel-santa-follower {{
+        #le-hoi-follower {{
           position: fixed; left: 0; top: 0; font-size: 30px; pointer-events: none;
           z-index: 9998; user-select: none; will-change: transform;
           filter: drop-shadow(0 6px 12px rgba(15, 45, 78, 0.25));
         }}
-        .noel-trail-particle {{
+        .le-hoi-trail-particle {{
           position: fixed; left: 0; top: 0; pointer-events: none; z-index: 9997;
           user-select: none; will-change: transform, opacity;
           filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95));
@@ -319,10 +430,10 @@ components.html(
       `;
       doc.head.appendChild(style);
 
-      const santa = doc.createElement("div");
-      santa.id = "noel-santa-follower";
-      santa.textContent = "🎅";
-      doc.body.appendChild(santa);
+      const follower = doc.createElement("div");
+      follower.id = "le-hoi-follower";
+      follower.textContent = theme === "tet" ? "🧧" : "🎅";
+      doc.body.appendChild(follower);
 
       let prevClientX = null, prevClientY = null;
       let targetX = -120, targetY = -120;
@@ -338,20 +449,34 @@ components.html(
         const backY = speed > 1 ? -(vy / speed) * (10 + Math.random() * 14) : 8;
 
         const p = doc.createElement("span");
-        p.className = "noel-trail-particle";
+        p.className = "le-hoi-trail-particle";
         const r = Math.random();
-        if (r < 0.55) {{
-          p.textContent = "❄";
-          p.style.color = "#0284c7";
-          p.style.fontSize = (11 + Math.random() * 8).toFixed(0) + "px";
-        }} else if (r < 0.85) {{
-          p.textContent = "✦";
-          p.style.color = "#d97706";
-          p.style.fontSize = (11 + Math.random() * 6).toFixed(0) + "px";
+
+        if (theme === "tet") {{
+          if (r < 0.45) {{
+            p.textContent = "🌼";
+            p.style.fontSize = (12 + Math.random() * 7).toFixed(0) + "px";
+          }} else if (r < 0.80) {{
+            p.textContent = "🌸";
+            p.style.fontSize = (12 + Math.random() * 7).toFixed(0) + "px";
+          }} else {{
+            p.textContent = "✨";
+            p.style.fontSize = (12 + Math.random() * 6).toFixed(0) + "px";
+          }}
         }} else {{
-          p.textContent = "•";
-          p.style.color = "#ffffff";
-          p.style.fontSize = (14 + Math.random() * 8).toFixed(0) + "px";
+          if (r < 0.55) {{
+            p.textContent = "❄";
+            p.style.color = "#0284c7";
+            p.style.fontSize = (11 + Math.random() * 8).toFixed(0) + "px";
+          }} else if (r < 0.85) {{
+            p.textContent = "✦";
+            p.style.color = "#d97706";
+            p.style.fontSize = (11 + Math.random() * 6).toFixed(0) + "px";
+          }} else {{
+            p.textContent = "•";
+            p.style.color = "#ffffff";
+            p.style.fontSize = (14 + Math.random() * 8).toFixed(0) + "px";
+          }}
         }}
 
         const startX = x + backX + (Math.random() - 0.5) * 10;
@@ -401,22 +526,22 @@ components.html(
       const loop = function () {{
         curX += (targetX - curX) * 0.18;
         curY += (targetY - curY) * 0.18;
-        const flip = lastDx < -1 ? -1 : 1;
+        const flip = theme === "noel" && lastDx < -1 ? -1 : 1;
         const tilt = Math.max(-14, Math.min(14, lastDx * 0.35));
-        santa.style.transform = `translate3d(${{curX.toFixed(1)}}px, ${{curY.toFixed(1)}}px, 0) scaleX(${{flip}}) rotate(${{tilt.toFixed(1)}}deg)`;
+        follower.style.transform = `translate3d(${{curX.toFixed(1)}}px, ${{curY.toFixed(1)}}px, 0) scaleX(${{flip}}) rotate(${{tilt.toFixed(1)}}deg)`;
         rafId = win.requestAnimationFrame(loop);
       }};
 
       doc.addEventListener("mousemove", onMove, {{ passive: true }});
       rafId = win.requestAnimationFrame(loop);
 
-      win.__noelCursorCleanup = function () {{
+      win.__leHoiCursorCleanup = function () {{
         doc.removeEventListener("mousemove", onMove);
         if (rafId) win.cancelAnimationFrame(rafId);
-        santa.remove();
+        follower.remove();
         activeParticles.forEach((p) => p.remove());
         activeParticles.clear();
-        const oldStyle = doc.getElementById("noel-cursor-style");
+        const oldStyle = doc.getElementById("le-hoi-cursor-style");
         if (oldStyle) oldStyle.remove();
       }};
     }})();
@@ -447,7 +572,11 @@ if CO_LOGO:
 else:
     dai_dien_html = f'<div class="dai-dien">{CHU_DAI_DIEN}</div>'
 
-trang_thai_hien_thi = "Chủ đề Giáng sinh · Đang bật" if noel else TRANG_THAI
+trang_thai_hien_thi = (
+    "Chủ đề Giáng sinh · Đang bật" if la_noel
+    else "Chủ đề Tết Nguyên Đán · Đang bật" if la_tet
+    else TRANG_THAI
+)
 st.markdown(f"""
 <div class="dau-chat">
   {dai_dien_html}
@@ -460,8 +589,14 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 with st.container(horizontal=True):
-    if st.button("🎄 Tắt nền Noel" if noel else "❄️ Bật nền Noel", key="nut-noel"):
-        st.session_state.che_do_noel = not st.session_state.che_do_noel
+    if st.button("🎄 Noel" + (" ✓" if la_noel else ""), key="nut-noel"):
+        st.session_state.chu_de = "noel"
+        st.rerun()
+    if st.button("🧧 Tết" + (" ✓" if la_tet else ""), key="nut-tet"):
+        st.session_state.chu_de = "tet"
+        st.rerun()
+    if st.button("⚪ Mặc định" + (" ✓" if chu_de == "thuong" else ""), key="nut-thuong"):
+        st.session_state.chu_de = "thuong"
         st.rerun()
     if st.button("↺ Chat mới", key="nut-reset"):
         st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": datetime.now(GIO_VN).strftime("%H:%M")}]
@@ -602,7 +737,12 @@ if not CO_SO_TAY:
 elif DA_CAT_SO_TAY:
     st.caption(f"Sổ tay rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để trả lời nhanh.")
 
-st.markdown(f'<div class="ngay">{"🎄 Hôm nay · Mùa Giáng sinh 🎄" if noel else "Hôm nay"}</div>', unsafe_allow_html=True)
+nhan_ngay = (
+    "🎄 Hôm nay · Mùa Giáng sinh 🎄" if la_noel
+    else "🧧 Hôm nay · Xuân Mới An Khang 🧧" if la_tet
+    else "Hôm nay"
+)
+st.markdown(f'<div class="ngay">{nhan_ngay}</div>', unsafe_allow_html=True)
 for tin in st.session_state.tin_nhan:
     hien_tin(tin["vai"], tin["noi_dung"], tin["gio"])
 
@@ -627,19 +767,24 @@ if cau_hoi:
     st.session_state.tin_nhan.append({"vai": "user", "noi_dung": cau_hoi, "gio": gio_hoi})
     hien_tin("user", cau_hoi, gio_hoi)
 
-    if la_lenh_tat_noel(cau_hoi):
-        st.session_state.che_do_noel = False
-        st.session_state.loi_gan_nhat = None
-        tra_loi = "Đã tắt nền và hiệu ứng Noel. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
-    else:
-        if co_chu_de_noel(cau_hoi):
-            st.session_state.che_do_noel = True
+    chu_de_moi = nhan_dien_chu_de(cau_hoi)
+    if chu_de_moi:
+        st.session_state.chu_de = chu_de_moi
 
+    if chu_de_moi == "thuong":
+        st.session_state.loi_gan_nhat = None
+        tra_loi = "Đã chuyển về giao diện mặc định. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
+    else:
         huong_dan_hien_tai = HUONG_DAN_GOC
-        if st.session_state.che_do_noel:
+        if st.session_state.chu_de == "noel":
             huong_dan_hien_tai += (
                 "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu dài dòng. Trả lời thẳng, ngắn gọn theo Sổ tay, "
                 "kết thúc bằng lời chúc một mùa Giáng sinh an lành."
+            )
+        elif st.session_state.chu_de == "tet":
+            huong_dan_hien_tai += (
+                "\n\nNGỮ CẢNH TẾT NGUYÊN ĐÁN: Không mở đầu dài dòng. Trả lời thẳng, ngắn gọn theo Sổ tay, "
+                "kết thúc bằng lời chúc năm mới an khang, thịnh vượng."
             )
 
         uu_tien = [st.session_state.model_hieu_luc, MODEL, *MODEL_DU_PHONG]
@@ -670,9 +815,13 @@ if cau_hoi:
     st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
     st.rerun()
 
+loi_chuc_chan = (
+    "Chúc bạn một mùa Giáng sinh an lành! 🎄" if la_noel
+    else "Chúc bạn năm mới an khang, thịnh vượng! 🧧" if la_tet
+    else ""
+)
 st.markdown(
-    '<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
-    'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật. '
-    'Chúc bạn một mùa Giáng sinh an lành! 🎄</div>',
+    f'<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
+    f'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật. {loi_chuc_chan}</div>',
     unsafe_allow_html=True,
 )
