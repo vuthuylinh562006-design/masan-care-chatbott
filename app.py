@@ -276,48 +276,6 @@ header[data-testid="stHeader"] {{ display: none; }}
   100% {{ transform: translate3d(34px, 108vh, 0) rotate(360deg); opacity: .25; }}
 }}
 
-/* Đoàn diễu hành thẳng hàng, đồng bộ 1 lượt ở giữa màn hình */
-.doan-giua {{
-  position: fixed;
-  top: 50%;
-  left: 0;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  pointer-events: none;
-  user-select: none;
-  opacity: .84;
-  will-change: transform;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 8px 16px rgba(15, 45, 78, 0.16));
-  animation: doan-chay 18s linear infinite;
-}}
-.doan-xe {{
-  font-size: 36px;
-  line-height: 1;
-  flex: none;
-}}
-.doan-con {{
-  font-size: 36px;
-  line-height: 1;
-  flex: none;
-  display: inline-block;
-  transform-origin: center bottom;
-  animation: buoc-deu 0.65s ease-in-out infinite;
-}}
-.doan-con:nth-child(3) {{ animation-delay: 0.08s; }}
-.doan-con:nth-child(4) {{ animation-delay: 0.16s; }}
-
-@keyframes doan-chay {{
-  0%   {{ transform: translate3d(-340px, -50%, 0); }}
-  100% {{ transform: translate3d(calc(100vw + 80px), -50%, 0); }}
-}}
-@keyframes buoc-deu {{
-  0%, 100% {{ transform: translateY(0) rotate(0deg); }}
-  50%      {{ transform: translateY(-4px) rotate(2deg); }}
-}}
-
 /* Nhân vật nền dưới & góc phải */
 .nen-duoi {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
 .santa-bay {{
@@ -353,14 +311,6 @@ if co_le_hoi:
             f'animation-delay:-{(i * 1.3) % 9:.1f}s;">{"✦" if i % 9 == 0 else "❄"}</span>'
             for i in range(30)
         )
-        doan_html = (
-            '<div class="doan-giua" aria-hidden="true">'
-            '  <span class="doan-xe">🛷</span>'
-            '  <span class="doan-con">🦌</span>'
-            '  <span class="doan-con">🦌</span>'
-            '  <span class="doan-con">🦌</span>'
-            '</div>'
-        )
         nen_duoi_html = (
             f'<div class="nen-duoi" aria-hidden="true">'
             f'  <div class="santa-bay">{SANTA_SVG}</div>'
@@ -376,14 +326,6 @@ if co_le_hoi:
             f'animation-delay:-{(i * 1.3) % 9:.1f}s;">{bieu_tuong_tet[i % 4]}</span>'
             for i in range(28)
         )
-        doan_html = (
-            '<div class="doan-giua" aria-hidden="true">'
-            '  <span class="doan-xe">🏮</span>'
-            '  <span class="doan-con">🦁</span>'
-            '  <span class="doan-con">🥁</span>'
-            '  <span class="doan-con">🧧</span>'
-            '</div>'
-        )
         nen_duoi_html = (
             '<div class="nen-duoi" aria-hidden="true">'
             '  <div class="bieu-tuong-goc">🌸🎍</div>'
@@ -393,7 +335,6 @@ if co_le_hoi:
     st.markdown(
         f'<div class="le-hoi-bg" aria-hidden="true">{cac_sao}<div class="doi-nen"></div></div>'
         f'<div class="roi-lop" aria-hidden="true">{hat_roi}</div>'
-        f'{doan_html}'
         f'{nen_duoi_html}',
         unsafe_allow_html=True,
     )
@@ -441,7 +382,9 @@ components.html(
       let lastDx = 0;
       let rafId = null;
       let lastSpawn = 0;
+      let spawnTimer = null;
       const activeParticles = new Set();
+      const floatingIcons = new Set();
 
       const spawnTrail = function (x, y, vx, vy) {{
         const speed = Math.hypot(vx, vy);
@@ -506,6 +449,51 @@ components.html(
         anim.oncancel = cleanup;
       }};
 
+      const pool = theme === "tet" ? ["🏮", "🦁", "🥁", "🧧"] : ["🛷", "🦌"];
+      const spawnRandomIcon = function () {{
+        if (!enabled) return;
+        const el = doc.createElement("div");
+        el.textContent = pool[Math.floor(Math.random() * pool.length)];
+        el.style.cssText = `
+          position: fixed; left: 0; top: 0; pointer-events: none; z-index: 1;
+          user-select: none; will-change: transform, opacity;
+          font-size: ${{(26 + Math.random() * 18).toFixed(0)}}px;
+          filter: drop-shadow(0 6px 14px rgba(15, 45, 78, 0.16));
+        `;
+
+        const fromLeft = Math.random() < 0.5;
+        const vw = win.innerWidth || 1200;
+        const startX = fromLeft ? -60 : vw + 60;
+        const endX = fromLeft ? vw + 80 : -80;
+        const startY = 14 + Math.random() * 72;
+        const deltaY = (Math.random() - 0.5) * 160;
+        const flip = fromLeft ? 1 : -1;
+        const tilt = (Math.random() - 0.5) * 24;
+        const duration = 5200 + Math.random() * 4200;
+
+        doc.body.appendChild(el);
+        floatingIcons.add(el);
+
+        const anim = el.animate(
+          [
+            {{ transform: `translate3d(${{startX}}px, ${{startY}}vh, 0) scaleX(${{flip}}) rotate(${{tilt.toFixed(1)}}deg)`, opacity: 0 }},
+            {{ transform: `translate3d(${{(startX + (endX - startX) * 0.25).toFixed(0)}}px, calc(${{startY}}vh + ${{(deltaY * 0.35).toFixed(0)}}px), 0) scaleX(${{flip}}) rotate(${{(-tilt * 0.6).toFixed(1)}}deg)`, opacity: 0.85, offset: 0.18 }},
+            {{ transform: `translate3d(${{(startX + (endX - startX) * 0.75).toFixed(0)}}px, calc(${{startY}}vh + ${{(deltaY * 0.8).toFixed(0)}}px), 0) scaleX(${{flip}}) rotate(${{(tilt * 0.8).toFixed(1)}}deg)`, opacity: 0.82, offset: 0.82 }},
+            {{ transform: `translate3d(${{endX}}px, calc(${{startY}}vh + ${{deltaY.toFixed(0)}}px), 0) scaleX(${{flip}}) rotate(${{tilt.toFixed(1)}}deg)`, opacity: 0 }}
+          ],
+          {{ duration, easing: "ease-in-out", fill: "forwards" }}
+        );
+
+        const removeIcon = () => {{
+          floatingIcons.delete(el);
+          el.remove();
+        }};
+        anim.onfinish = removeIcon;
+        anim.oncancel = removeIcon;
+
+        spawnTimer = win.setTimeout(spawnRandomIcon, 1300 + Math.random() * 1900);
+      }};
+
       const onMove = function (e) {{
         const vx = prevClientX === null ? 0 : e.clientX - prevClientX;
         const vy = prevClientY === null ? 0 : e.clientY - prevClientY;
@@ -534,13 +522,17 @@ components.html(
 
       doc.addEventListener("mousemove", onMove, {{ passive: true }});
       rafId = win.requestAnimationFrame(loop);
+      spawnRandomIcon();
 
       win.__leHoiCursorCleanup = function () {{
         doc.removeEventListener("mousemove", onMove);
         if (rafId) win.cancelAnimationFrame(rafId);
+        if (spawnTimer) win.clearTimeout(spawnTimer);
         follower.remove();
         activeParticles.forEach((p) => p.remove());
         activeParticles.clear();
+        floatingIcons.forEach((el) => el.remove());
+        floatingIcons.clear();
         const oldStyle = doc.getElementById("le-hoi-cursor-style");
         if (oldStyle) oldStyle.remove();
       }};
