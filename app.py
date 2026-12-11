@@ -39,10 +39,11 @@ MAU_CHU_DAO = "#005BAA"  # màu thương hiệu, mã hex; chữ trên bóng chat
 LOGO = "logo.png"  # tệp ảnh vuông cùng thư mục; nếu không có, ảnh đại diện là chữ cái đầu của công ty
 BAT_NOEL_MAC_DINH = True  # True nếu muốn bật sẵn nền Noel ngay từ đầu
 HIEN_LOI_CHI_TIET = True  # True để hiện lỗi API ngay trên giao diện khi kiểm thử
+MAX_KY_TU_SO_TAY = 28000  # tránh prompt quá dài làm API chậm hoặc trả rỗng
 # =====================================================================================
 
-MODEL_MAC_DINH = "gemini-3.8-flash"
-MODEL_DU_PHONG = ["gemini-3.8-flash", "gemini-2.5-flash"]
+MODEL_MAC_DINH = "gemini-2.5-flash"
+MODEL_DU_PHONG = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.8-flash"]
 SO_TIN_TOI_DA = 40  # giới hạn mỗi lượt truy cập, tránh một người dùng hết hạn mức miễn phí
 GIO_VN = timezone(timedelta(hours=7))  # máy chủ Streamlit chạy giờ UTC
 THU_MUC = Path(__file__).parent
@@ -179,7 +180,7 @@ header[data-testid="stHeader"] {{ display: none; }}
 .st-key-goi-y button:active {{ transform: scale(.98); }}
 .st-key-goi-y button p {{ font-size: 14px; }}
 
-.st-key-nut-noel button {{
+.st-key-nut-noel button, .st-key-nut-reset button {{
   border-radius: 999px; border: 1px solid var(--duong); background: var(--the);
   color: var(--chu); font-size: 12px; padding: 2px 10px; min-height: 30px;
 }}
@@ -341,10 +342,11 @@ def doc_bi_mat(ten, mac_dinh=None):
     try:
         val = st.secrets.get(ten, mac_dinh)
         if val is not None:
-            return val
+            return str(val).strip()
     except Exception:
         pass
-    return os.environ.get(ten, mac_dinh)
+    env_val = os.environ.get(ten)
+    return env_val.strip() if env_val is not None else mac_dinh
 
 
 KHOA_API = doc_bi_mat("GEMINI_API_KEY")
@@ -373,6 +375,10 @@ with st.container(horizontal=True):
     if st.button("🎄 Tắt nền Noel" if noel else "❄️ Bật nền Noel", key="nut-noel"):
         st.session_state.che_do_noel = not st.session_state.che_do_noel
         st.rerun()
+    if st.button("↺ Chat mới", key="nut-reset"):
+        st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": datetime.now(GIO_VN).strftime("%H:%M")}]
+        st.session_state.loi_gan_nhat = None
+        st.rerun()
 
 if not KHOA_API:
     st.error(
@@ -384,7 +390,7 @@ if not KHOA_API:
 
 @st.cache_resource
 def tao_client(khoa):
-    return genai.Client(api_key=khoa.strip())
+    return genai.Client(api_key=khoa)
 
 
 @st.cache_data
@@ -393,12 +399,43 @@ def tao_huong_dan():
     so_tay_file = THU_MUC / "so-tay.md"
     prompt = prompt_file.read_text(encoding="utf-8") if prompt_file.is_file() else ""
     so_tay = so_tay_file.read_text(encoding="utf-8") if so_tay_file.is_file() else ""
-    return f"{prompt}\n\nSỔ TAY CHÍNH SÁCH KHÁCH HÀNG\n\n{so_tay}".strip()
+
+    da_cat_so_tay = False
+    if len(so_tay) > MAX_KY_TU_SO_TAY:
+        so_tay = so_tay[:MAX_KY_TU_SO_TAY] + "\n\n[Đã rút gọn sổ tay để đảm bảo tốc độ phản hồi]"
+        da_cat_so_tay = True
+
+    huong_dan = (
+        f"{prompt.strip()}\n\n"
+        f"SỔ TAY CHÍNH SÁCH KHÁCH HÀNG (BẮT BUỘC TRẢ LỜI BÁM SÁT NỘI DUNG DƯỚI ĐÂY; "
+        f"NẾU KHÔNG CÓ TRONG SỔ TAY THÌ NÓI RÕ CHƯA CÓ THÔNG TIN VÀ HƯỚNG DẪN GỌI HOTLINE {HOTLINE}):\n\n"
+        f"{so_tay.strip()}"
+    ).strip()
+    return huong_dan, bool(prompt.strip()), bool(so_tay.strip()), da_cat_so_tay
+
+
+def trich_text_tu_response(resp) -> str:
+    van_ban = (getattr(resp, "text", None) or "").strip()
+    if van_ban:
+        return van_ban
+
+    candidates = getattr(resp, "candidates", None) or []
+    for cand in candidates:
+        content = getattr(cand, "content", None)
+        parts = getattr(content, "parts", None) or []
+        texts = [getattr(p, "text", "") for p in parts if getattr(p, "text", None)]
+        if texts:
+            return "\n".join(texts).strip()
+    return ""
 
 
 def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
+    # Giữ tối đa 12 tin gần nhất để tránh vượt ngữ cảnh và giữ đúng trọng tâm sổ tay
+    tin_gan_nhat = lich_su_tin_nhan[-12:]
     contents = []
-    for tin in lich_su_tin_nhan[1:]:
+    for tin in tin_gan_nhat:
+        if tin is lich_su_tin_nhan[0] and tin["vai"] == "assistant":
+            continue
         vai = "user" if tin["vai"] == "user" else "model"
         contents.append(
             types.Content(
@@ -415,13 +452,18 @@ def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction or None,
-                    temperature=0.4,
+                    temperature=0.3,
+                    max_output_tokens=1200,
                 ),
             )
-            van_ban = (getattr(resp, "text", None) or "").strip()
+            van_ban = trich_text_tu_response(resp)
             if van_ban:
                 return van_ban, None
-            danh_sach_loi.append(f"{ten_model}: phản hồi rỗng")
+
+            reason = ""
+            if getattr(resp, "candidates", None):
+                reason = str(getattr(resp.candidates[0], "finish_reason", ""))
+            danh_sach_loi.append(f"{ten_model}: phản hồi rỗng ({reason or 'no text'})")
         except Exception as loi:
             msg = f"{ten_model}: {type(loi).__name__}: {loi}"
             danh_sach_loi.append(msg)
@@ -433,7 +475,7 @@ def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
 
 
 client = tao_client(KHOA_API)
-HUONG_DAN_GOC = tao_huong_dan()
+HUONG_DAN_GOC, CO_PROMPT, CO_SO_TAY, DA_CAT_SO_TAY = tao_huong_dan()
 ANH_BOT = str(THU_MUC / LOGO) if CO_LOGO else ":material/support_agent:"
 TRICH_MUC = re.compile(r"\s*\((Mục[^()]*)\)\s*$")
 
@@ -459,6 +501,11 @@ if "tin_nhan" not in st.session_state:
     st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": bay_gio()}]
     st.session_state.loi_gan_nhat = None
 
+if not CO_SO_TAY:
+    st.warning("Chưa đọc được nội dung `so-tay.md` trong repo. Bot sẽ chỉ dựa vào `prompt.md` nếu có.")
+elif DA_CAT_SO_TAY:
+    st.caption(f"Sổ tay đang được rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để đảm bảo phản hồi ổn định.")
+
 st.markdown(f'<div class="ngay">{"🎄 Hôm nay · Mùa Giáng sinh 🎄" if noel else "Hôm nay"}</div>', unsafe_allow_html=True)
 for tin in st.session_state.tin_nhan:
     hien_tin(tin["vai"], tin["noi_dung"], tin["gio"])
@@ -474,7 +521,7 @@ if len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
                 cau_hoi = goi_y
 
 if len(st.session_state.tin_nhan) >= SO_TIN_TOI_DA:
-    st.info(f"Cuộc trò chuyện đã dài. Bạn tải lại trang để bắt đầu lại hoặc gọi {HOTLINE} nhé.")
+    st.info(f"Cuộc trò chuyện đã dài. Bạn bấm **Chat mới** hoặc gọi {HOTLINE} nhé.")
     st.stop()
 
 cau_hoi = st.chat_input(GOI_Y_O_NHAP, max_chars=500) or cau_hoi
@@ -487,7 +534,7 @@ if cau_hoi:
     if la_lenh_tat_noel(cau_hoi):
         st.session_state.che_do_noel = False
         st.session_state.loi_gan_nhat = None
-        tra_loi = "Đã tắt nền và hiệu ứng Noel. Mình vẫn sẵn sàng hỗ trợ bạn nhé!"
+        tra_loi = "Đã tắt nền và hiệu ứng Noel. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
     else:
         if co_chu_de_noel(cau_hoi):
             st.session_state.che_do_noel = True
@@ -499,8 +546,10 @@ if cau_hoi:
                 "Hãy giữ đúng sự thật và chính sách trong Sổ tay, chỉ thêm lời chúc/không khí Noel ngắn gọn, thân thiện."
             )
 
-        models_thu = [MODEL] + [m for m in MODEL_DU_PHONG if m != MODEL]
-        with st.spinner("Đang trả lời..."):
+        models_thu = [m for m in [MODEL, *MODEL_DU_PHONG] if m]
+        models_thu = list(dict.fromkeys(models_thu))
+
+        with st.spinner("Đang tra cứu sổ tay & trả lời..."):
             tra_loi, loi_api = goi_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan)
 
         if tra_loi is None:
