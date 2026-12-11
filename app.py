@@ -280,11 +280,10 @@ components.html(
           z-index: 9998; user-select: none; will-change: transform;
           filter: drop-shadow(0 6px 12px rgba(15, 45, 78, 0.25));
         }}
-        .noel-cursor-particle {{
-          position: fixed; pointer-events: none; z-index: 9999;
-          user-select: none; transform: translate(-50%, -50%) scale(0.75);
-          transition: transform 0.75s cubic-bezier(.22,1,.36,1), opacity 0.75s ease-out;
-          opacity: 0.98; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
+        .noel-trail-particle {{
+          position: fixed; left: 0; top: 0; pointer-events: none; z-index: 9997;
+          user-select: none; will-change: transform, opacity;
+          filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95));
         }}
       `;
       doc.head.appendChild(style);
@@ -294,42 +293,83 @@ components.html(
       santa.textContent = "🎅";
       doc.body.appendChild(santa);
 
+      let prevClientX = null, prevClientY = null;
       let targetX = -120, targetY = -120;
       let curX = -120, curY = -120;
       let lastDx = 0;
       let rafId = null;
       let lastSpawn = 0;
+      const activeParticles = new Set();
+
+      const spawnTrail = function (x, y, vx, vy) {{
+        const speed = Math.hypot(vx, vy);
+        const backX = speed > 1 ? -(vx / speed) * (10 + Math.random() * 14) : (Math.random() - 0.5) * 14;
+        const backY = speed > 1 ? -(vy / speed) * (10 + Math.random() * 14) : 8;
+
+        const p = doc.createElement("span");
+        p.className = "noel-trail-particle";
+        const r = Math.random();
+        if (r < 0.55) {{
+          p.textContent = "❄";
+          p.style.color = "#0284c7";
+          p.style.fontSize = (11 + Math.random() * 8).toFixed(0) + "px";
+        }} else if (r < 0.85) {{
+          p.textContent = "✦";
+          p.style.color = "#d97706";
+          p.style.fontSize = (11 + Math.random() * 6).toFixed(0) + "px";
+        }} else {{
+          p.textContent = "•";
+          p.style.color = "#ffffff";
+          p.style.fontSize = (14 + Math.random() * 8).toFixed(0) + "px";
+        }}
+
+        const startX = x + backX + (Math.random() - 0.5) * 10;
+        const startY = y + backY + (Math.random() - 0.5) * 10;
+        const driftX = (Math.random() - 0.5) * 34;
+        const driftY = 26 + Math.random() * 44;
+        const rot = (Math.random() - 0.5) * 160;
+        const duration = 680 + Math.random() * 420;
+
+        doc.body.appendChild(p);
+        activeParticles.add(p);
+
+        const anim = p.animate(
+          [
+            {{ transform: `translate3d(${{startX.toFixed(1)}}px, ${{startY.toFixed(1)}}px, 0) scale(0.95) rotate(0deg)`, opacity: 0.95 }},
+            {{ transform: `translate3d(${{(startX + driftX * 0.5).toFixed(1)}}px, ${{(startY + driftY * 0.5).toFixed(1)}}px, 0) scale(1.08) rotate(${{(rot * 0.5).toFixed(0)}}deg)`, opacity: 0.65, offset: 0.55 }},
+            {{ transform: `translate3d(${{(startX + driftX).toFixed(1)}}px, ${{startY + driftY}}px, 0) scale(0.25) rotate(${{rot.toFixed(0)}}deg)`, opacity: 0 }}
+          ],
+          {{ duration, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "forwards" }}
+        );
+
+        const cleanup = () => {{
+          activeParticles.delete(p);
+          p.remove();
+        }};
+        anim.onfinish = cleanup;
+        anim.oncancel = cleanup;
+      }};
 
       const onMove = function (e) {{
-        lastDx = e.clientX - targetX;
-        targetX = e.clientX + 22;
-        targetY = e.clientY - 26;
+        const vx = prevClientX === null ? 0 : e.clientX - prevClientX;
+        const vy = prevClientY === null ? 0 : e.clientY - prevClientY;
+        prevClientX = e.clientX;
+        prevClientY = e.clientY;
+
+        lastDx = vx;
+        targetX = e.clientX + 20;
+        targetY = e.clientY - 24;
 
         const now = performance.now();
-        if (now - lastSpawn < 80) return;
+        if (now - lastSpawn < 38) return;
         lastSpawn = now;
 
-        const el = doc.createElement("span");
-        el.className = "noel-cursor-particle";
-        el.textContent = Math.random() < 0.28 ? "✦" : "❄";
-        el.style.color = el.textContent === "✦" ? "#d97706" : "#0284c7";
-        el.style.fontSize = (12 + Math.random() * 8).toFixed(0) + "px";
-        el.style.left = e.clientX + "px";
-        el.style.top = e.clientY + "px";
-        doc.body.appendChild(el);
-
-        requestAnimationFrame(() => {{
-          const dx = (Math.random() - 0.5) * 36;
-          const dy = 20 + Math.random() * 30;
-          el.style.transform = `translate(calc(-50% + ${{dx}}px), calc(-50% + ${{dy}}px)) rotate(${{(Math.random() - 0.5) * 90}}deg) scale(1.1)`;
-          el.style.opacity = "0";
-        }});
-        setTimeout(() => el.remove(), 780);
+        spawnTrail(e.clientX, e.clientY, vx, vy);
       }};
 
       const loop = function () {{
-        curX += (targetX - curX) * 0.16;
-        curY += (targetY - curY) * 0.16;
+        curX += (targetX - curX) * 0.18;
+        curY += (targetY - curY) * 0.18;
         const flip = lastDx < -1 ? -1 : 1;
         const tilt = Math.max(-14, Math.min(14, lastDx * 0.35));
         santa.style.transform = `translate3d(${{curX.toFixed(1)}}px, ${{curY.toFixed(1)}}px, 0) scaleX(${{flip}}) rotate(${{tilt.toFixed(1)}}deg)`;
@@ -343,6 +383,8 @@ components.html(
         doc.removeEventListener("mousemove", onMove);
         if (rafId) win.cancelAnimationFrame(rafId);
         santa.remove();
+        activeParticles.forEach((p) => p.remove());
+        activeParticles.clear();
         const oldStyle = doc.getElementById("noel-cursor-style");
         if (oldStyle) oldStyle.remove();
       }};
