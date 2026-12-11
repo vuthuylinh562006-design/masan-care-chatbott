@@ -6,18 +6,25 @@ rồi dán khóa API vào mục Secrets của Streamlit.
 
 import base64
 import html
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
+from google.genai import types
 
 # ============================ CÀI ĐẶT (sinh viên sửa ở đây) ============================
 TEN_CONG_TY = "Masan Consumer"
 TEN_BOT = "Masan Consumer AI"
 TRANG_THAI = "Trợ lý AI · Phiên bản học tập"
-LOI_CHAO = "Xin chào! Mình là Masan Consumer AI, trợ lý AI chăm sóc khách hàng phiên bản học tập. Mình hỗ trợ bạn về thông tin sản phẩm, điểm bán, giao hàng, đổi trả và chất lượng sản phẩm. Bạn cần mình hỗ trợ gì hôm nay?"
+LOI_CHAO = (
+    "Xin chào! Mình là Masan Consumer AI, trợ lý AI chăm sóc khách hàng phiên bản học tập. "
+    "Mình hỗ trợ bạn về thông tin sản phẩm, điểm bán, giao hàng, đổi trả và chất lượng sản phẩm. "
+    "Bạn cần mình hỗ trợ gì hôm nay?"
+)
 
 CAU_HOI_GOI_Y = [
     "Masan Consumer có những sản phẩm nào?",
@@ -30,17 +37,19 @@ GOI_Y_O_NHAP = "Nhập câu hỏi của bạn..."
 HOTLINE = "1800 6068"
 MAU_CHU_DAO = "#005BAA"  # màu thương hiệu, mã hex; chữ trên bóng chat tự đổi trắng/đen cho dễ đọc
 LOGO = "logo.png"  # tệp ảnh vuông cùng thư mục; nếu không có, ảnh đại diện là chữ cái đầu của công ty
-BAT_NOEL_MAC_DINH = False  # True nếu muốn bật sẵn nền Noel ngay từ đầu
+BAT_NOEL_MAC_DINH = True  # True nếu muốn bật sẵn nền Noel ngay từ đầu
+HIEN_LOI_CHI_TIET = True  # True để hiện lỗi API ngay trên giao diện khi kiểm thử
 # =====================================================================================
 
-MODEL_MAC_DINH = "gemini-4-hydrogen"  # model trong hướng dẫn nhanh của Google, có gói miễn phí
+MODEL_MAC_DINH = "gemini-2.5-flash"
+MODEL_DU_PHONG = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
 SO_TIN_TOI_DA = 40  # giới hạn mỗi lượt truy cập, tránh một người dùng hết hạn mức miễn phí
 GIO_VN = timezone(timedelta(hours=7))  # máy chủ Streamlit chạy giờ UTC
 THU_MUC = Path(__file__).parent
 
 TU_KHOA_NOEL = (
     "noel", "giáng sinh", "giang sinh", "xmas", "christmas",
-    "ông già noel", "cây thông", "quà noel", "tuyết rơi", "mùa đông",
+    "ông già noel", "ong gia noel", "cây thông", "quà noel", "tuyết rơi", "mùa đông",
 )
 LENH_TAT_NOEL = ("tắt noel", "tat noel", "tắt giáng sinh", "tat giang sinh", "off xmas")
 
@@ -67,7 +76,7 @@ def la_lenh_tat_noel(van_ban: str) -> bool:
 
 assert mau_chu_tren("#0F6E5C") == "#ffffff" and mau_chu_tren("#F5C542") == "#111214"
 
-if not re.fullmatch(r"#[0-9A-Fa-f]{6}", MAU_CHU_DAO):  # mã màu gõ sai thì dùng màu mặc định
+if not re.fullmatch(r"#[0-9A-Fa-f]{6}", MAU_CHU_DAO):
     MAU_CHU_DAO = "#0F6E5C"
 CO_LOGO = bool(LOGO) and (THU_MUC / LOGO).is_file()
 CHU_DAI_DIEN = html.escape(TEN_CONG_TY.strip()[:1].upper() or "?")
@@ -99,7 +108,6 @@ st.markdown(f"""
 header[data-testid="stHeader"] {{ display: none; }}
 .block-container {{ padding: 0 16px 24px; max-width: 760px; position: relative; z-index: 2; }}
 
-/* Thanh tiêu đề cuộc trò chuyện */
 .dau-chat {{ position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
   margin: 0 -16px 8px; padding: 12px 16px; background: var(--the); border-bottom: 1px solid var(--duong);
   {"box-shadow: 0 4px 20px rgba(0,0,0,.28);" if noel else ""} }}
@@ -116,7 +124,6 @@ header[data-testid="stHeader"] {{ display: none; }}
 .dau-chat .goi:hover {{ background: rgba(255,255,255,.08); }}
 .ngay {{ text-align: center; font-size: 12px; color: var(--chu-mo); margin: 8px 0 12px; }}
 
-/* Bóng chat */
 [data-testid="stChatMessage"] {{ background: transparent !important; padding: 2px 0; gap: 8px; align-items: flex-end; }}
 [data-testid="stChatMessageContent"] {{ max-width: 78%; flex: 0 1 auto; margin: 0 !important; padding: 8px 14px; border-radius: 18px;
   background: var(--bong-bot); color: var(--chu); border: 1px solid var(--duong); }}
@@ -135,13 +142,7 @@ header[data-testid="stHeader"] {{ display: none; }}
 .meta {{ display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--chu-mo); }}
 .nguon {{ font-size: 12px; padding: 1px 8px; border-radius: 6px; background: var(--the);
   border: 1px solid var(--duong); color: var(--chu-phu); font-variant-numeric: tabular-nums; }}
-.dang-go {{ display: inline-flex; gap: 4px; padding: 6px 2px; }}
-.dang-go span {{ width: 6px; height: 6px; border-radius: 50%; background: var(--chu-mo); opacity: .4;
-  animation: go 1.2s var(--cong) infinite; }}
-.dang-go span:nth-child(2) {{ animation-delay: .15s; }} .dang-go span:nth-child(3) {{ animation-delay: .3s; }}
-@keyframes go {{ 0%, 60%, 100% {{ opacity: .4; transform: none; }} 30% {{ opacity: 1; transform: translateY(-2px); }} }}
 
-/* Gợi ý trả lời nhanh */
 .st-key-goi-y {{ padding-left: 36px; gap: 8px; }}
 .st-key-goi-y button {{ border-radius: 18px; min-height: 36px; padding: 6px 14px; background: var(--the);
   border: 1px solid var(--nhan); color: var(--chu); font-size: 14px;
@@ -150,13 +151,11 @@ header[data-testid="stHeader"] {{ display: none; }}
 .st-key-goi-y button:active {{ transform: scale(.98); }}
 .st-key-goi-y button p {{ font-size: 14px; }}
 
-/* Nút bật/tắt Noel */
 .st-key-nut-noel button {{
   border-radius: 999px; border: 1px solid var(--duong); background: var(--the);
   color: var(--chu); font-size: 12px; padding: 2px 10px; min-height: 30px;
 }}
 
-/* Ô nhắn tin */
 [data-testid="stBottom"] > div {{ background: {"#0c1f30" if noel else "var(--nen)"}; }}
 [data-testid="stChatInput"] > div {{ border-radius: 22px; background: var(--the); border: 1px solid var(--duong); }}
 [data-testid="stChatInput"]:focus-within > div {{ border-color: var(--nhan); }}
@@ -164,17 +163,49 @@ header[data-testid="stHeader"] {{ display: none; }}
 .chu-thich {{ text-align: center; font-size: 12px; line-height: 16px; color: var(--chu-mo); margin-top: 16px; }}
 
 /* Hiệu ứng tuyết rơi Noel */
-.tuyet-lop {{
-  position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
-}}
-.bong-tuyet {{
-  position: absolute; top: -12px; color: rgba(255, 255, 255, .82);
-  animation: roi linear infinite; user-select: none;
-}}
+.tuyet-lop {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
+.bong-tuyet {{ position: absolute; top: -12px; color: rgba(255, 255, 255, .82); animation: roi linear infinite; user-select: none; }}
 @keyframes roi {{
   0% {{ transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }}
   12% {{ opacity: .9; }}
   100% {{ transform: translate3d(28px, 108vh, 0) rotate(360deg); opacity: .25; }}
+}}
+
+/* Hiệu ứng nền ông già Noel */
+.santa-nen {{
+  position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+}}
+.santa-bay {{
+  position: fixed;
+  bottom: 18px;
+  left: -180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: .34;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35));
+  animation: santa-luot 22s linear infinite;
+  user-select: none;
+}}
+.santa-svg {{ width: 112px; height: auto; }}
+.santa-nho {{
+  position: fixed;
+  top: 14%;
+  right: 4%;
+  font-size: 64px;
+  opacity: .14;
+  transform: rotate(-10deg);
+  animation: santa-nhap-nho 4.5s ease-in-out infinite;
+  user-select: none;
+}}
+@keyframes santa-luot {{
+  0% {{ transform: translate3d(-160px, 0, 0) rotate(-3deg); }}
+  50% {{ transform: translate3d(55vw, -36px, 0) rotate(2deg); }}
+  100% {{ transform: translate3d(118vw, 6px, 0) rotate(-2deg); }}
+}}
+@keyframes santa-nhap-nho {{
+  0%, 100% {{ transform: translateY(0) rotate(-10deg); }}
+  50% {{ transform: translateY(-10px) rotate(-6deg); }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -187,112 +218,6 @@ if noel:
         f'animation-delay:-{(i * 1.3) % 9:.1f}s;">{"✦" if i % 9 == 0 else "❄"}</span>'
         for i in range(28)
     )
-    st.markdown(f'<div class="tuyet-lop" aria-hidden="true">{bong_tuyet}</div>', unsafe_allow_html=True)
-
-
-def doc_bi_mat(ten, mac_dinh=None):
-    try:
-        return st.secrets.get(ten, mac_dinh)
-    except FileNotFoundError:  # chạy trên máy mà chưa có .streamlit/secrets.toml
-        return mac_dinh
-
-
-KHOA_API = doc_bi_mat("GEMINI_API_KEY")
-MODEL = doc_bi_mat("GEMINI_MODEL", MODEL_MAC_DINH)
-
-if CO_LOGO:
-    kieu = "svg+xml" if LOGO.lower().endswith(".svg") else "jpeg" if LOGO.lower().endswith((".jpg", ".jpeg")) else "png"
-    du_lieu = base64.b64encode((THU_MUC / LOGO).read_bytes()).decode()
-    dai_dien_html = f'<div class="dai-dien"><img src="data:image/{kieu};base64,{du_lieu}" alt=""></div>'
-else:
-    dai_dien_html = f'<div class="dai-dien">{CHU_DAI_DIEN}</div>'
-
-trang_thai_hien_thi = "Chủ đề Giáng sinh · Đang bật" if noel else TRANG_THAI
-st.markdown(f"""
-<div class="dau-chat">
-  {dai_dien_html}
-  <div class="chu">
-    <div class="ten">{html.escape(TEN_BOT)} · {html.escape(TEN_CONG_TY)}</div>
-    <div class="trang-thai"><span class="cham"></span>{html.escape(trang_thai_hien_thi)}</div>
-  </div>
-  <a class="goi" href="tel:{html.escape(HOTLINE.replace(' ', ''))}">Gọi {html.escape(HOTLINE)}</a>
-</div>
-""", unsafe_allow_html=True)
-
-with st.container(horizontal=True):
-    if st.button("🎄 Tắt nền Noel" if noel else "❄️ Bật nền Noel", key="nut-noel"):
-        st.session_state.che_do_noel = not st.session_state.che_do_noel
-        st.rerun()
-
-if not KHOA_API:
-    st.error("Chưa có khóa API. Vào **Settings → Secrets** của ứng dụng trên Streamlit "
-             "và dán dòng: `GEMINI_API_KEY = \"khóa-của-bạn\"` rồi bấm **Save**.")
-    st.stop()
-
-
-@st.cache_resource
-def tao_client(khoa):
-    return genai.Client(api_key=khoa)
-
-
-@st.cache_data
-def tao_huong_dan():
-    prompt = (THU_MUC / "prompt.md").read_text(encoding="utf-8")
-    so_tay = (THU_MUC / "so-tay.md").read_text(encoding="utf-8")
-    return f"{prompt}\n\nSỔ TAY CHÍNH SÁCH KHÁCH HÀNG\n\n{so_tay}"
-
-
-client = tao_client(KHOA_API)
-HUONG_DAN_GOC = tao_huong_dan()
-ANH_BOT = str(THU_MUC / LOGO) if CO_LOGO else ":material/support_agent:"
-TRICH_MUC = re.compile(r"\s*\((Mục[^()]*)\)\s*$")
-
-
-def bay_gio():
-    return datetime.now(GIO_VN).strftime("%H:%M")
-
-
-def hien_tin(vai, noi_dung, gio):
-    nguon = ""
-    if vai == "assistant" and (m := TRICH_MUC.search(noi_dung)):
-        noi_dung, nguon = noi_dung[:m.start()], f'<span class="nguon">{html.escape(m.group(1))}</span>'
-    with st.chat_message(vai, avatar=ANH_BOT if vai == "assistant" else None):
-        st.markdown(noi_dung)
-    canh = "flex-end" if vai == "user" else "flex-start; padding-left:36px"
-    st.markdown(f'<div class="meta" style="justify-content:{canh}">{nguon}<span>{gio}</span></div>',
-                unsafe_allow_html=True)
-
-
-if "tin_nhan" not in st.session_state:
-    st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": bay_gio()}]
-    st.session_state.ma_luot_truoc = None
-
-st.markdown(f'<div class="ngay">{"🎄 Hôm nay · Mùa Giáng sinh 🎄" if noel else "Hôm nay"}</div>', unsafe_allow_html=True)
-for tin in st.session_state.tin_nhan:
-    hien_tin(tin["vai"], tin["noi_dung"], tin["gio"])
-
-cau_hoi = None
-if len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
-    with st.container(key="goi-y", horizontal=True):
-        for i, goi_y in enumerate(CAU_HOI_GOI_Y):
-            if st.button(goi_y, key=f"goi-y-{i}"):
-                cau_hoi = goi_y
-
-if len(st.session_state.tin_nhan) >= SO_TIN_TOI_DA:
-    st.info(f"Cuộc trò chuyện đã dài. Bạn tải lại trang để bắt đầu lại hoặc gọi {HOTLINE} nhé.")
-    st.stop()
-
-cau_hoi = st.chat_input(GOI_Y_O_NHAP, max_chars=500) or cau_hoi
-
-if cau_hoi:
-    st.session_state.tin_nhan.append({"vai": "user", "noi_dung": cau_hoi, "gio": bay_gio()})
-    hien_tin("user", cau_hoi, bay_gio())
-
-    if la_lenh_tat_noel(cau_hoi):
-        st.session_state.che_do_noel = False
-        tra_loi = "Đã tắt nền và hiệu ứng Noel. Mình vẫn sẵn sàng hỗ trợ bạn nhé!"
-    else:
-        if co_chu_de_noel(cau_hoi):
-            st.session_state.che_do_noel = True
-
-        huong_dan_hien_tai = HUONG_DAN_GOC
+    santa_svg = """
+    <svg class="santa-svg" viewBox="0 0 160 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M18 68H126C136
