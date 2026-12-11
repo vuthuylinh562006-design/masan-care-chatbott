@@ -38,11 +38,11 @@ MAU_CHU_DAO = "#005BAA"
 LOGO = "logo.png"
 BAT_NOEL_MAC_DINH = True
 HIEN_LOI_CHI_TIET = True
-MAX_KY_TU_SO_TAY = 18000  # giảm độ dài system prompt để phản hồi nhanh hơn
+MAX_KY_TU_SO_TAY = 16000  # giữ system prompt gọn để API phản hồi cực nhanh
 # =====================================================================================
 
-MODEL_MAC_DINH = "gemini-2.5-flash"
-MODEL_DU_PHONG = ["gemini-2.5-flash-lite"]
+MODEL_MAC_DINH = "gemini-3.5-flash-lite"
+MODEL_DU_PHONG = ["gemini-3.8-flash"]
 SO_TIN_TOI_DA = 40
 GIO_VN = timezone(timedelta(hours=7))
 THU_MUC = Path(__file__).parent
@@ -470,50 +470,75 @@ def tao_huong_dan():
     return huong_dan, bool(prompt.strip()), bool(so_tay.strip()), da_cat_so_tay
 
 
-def trich_text_tu_response(resp) -> str:
-    van_ban = (getattr(resp, "text", None) or "").strip()
-    if van_ban:
-        return van_ban
-    for cand in getattr(resp, "candidates", None) or []:
-        parts = getattr(getattr(cand, "content", None), "parts", None) or []
-        texts = [getattr(p, "text", "") for p in parts if getattr(p, "text", None)]
-        if texts:
-            return "\n".join(texts).strip()
-    return ""
+@st.cache_data(ttl=3600)
+def lay_model_kha_dung(_client, khoa_cache):
+    ket_qua = []
+    try:
+        for m in _client.models.list():
+            name = (getattr(m, "name", "") or "").removeprefix("models/")
+            if "gemini" in name and ("flash" in name or "lite" in name):
+                ket_qua.append(name)
+                if len(ket_qua) >= 5:
+                    break
+    except Exception:
+        pass
+    return ket_qua
 
 
-def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
+def tao_contents(lich_su_tin_nhan):
     contents = []
-    for tin in lich_su_tin_nhan[-6:]:
+    for tin in lich_su_tin_nhan[-4:]:
         if tin is lich_su_tin_nhan[0] and tin["vai"] == "assistant":
             continue
         vai = "user" if tin["vai"] == "user" else "model"
         contents.append(types.Content(role=vai, parts=[types.Part.from_text(text=tin["noi_dung"])]))
+    return contents
 
+
+def stream_gemini(client, models_thu, system_instruction, lich_su_tin_nhan, ket_qua_box):
+    contents = tao_contents(lich_su_tin_nhan)
     danh_sach_loi = []
+
     for ten_model in models_thu:
+        da_co_chu = False
         try:
-            resp = client.models.generate_content(
+            stream = client.models.generate_content_stream(
                 model=ten_model,
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction or None,
-                    temperature=0.25,
-                    max_output_tokens=800,
+                    temperature=0.2,
+                    max_output_tokens=700,
                 ),
             )
-            van_ban = trich_text_tu_response(resp)
-            if van_ban:
-                return van_ban, None
+            for chunk in stream:
+                piece = getattr(chunk, "text", None) or ""
+                if not piece and getattr(chunk, "candidates", None):
+                    parts = getattr(getattr(chunk.candidates[0], "content", None), "parts", None) or []
+                    piece = "".join(getattr(p, "text", "") for p in parts if getattr(p, "text", None))
+                if piece:
+                    da_co_chu = True
+                    yield piece
+
+            if da_co_chu:
+                ket_qua_box["model_ok"] = ten_model
+                ket_qua_box["loi"] = None
+                return
             danh_sach_loi.append(f"{ten_model}: phản hồi rỗng")
         except Exception as loi:
+            if da_co_chu:
+                ket_qua_box["model_ok"] = ten_model
+                ket_qua_box["loi"] = None
+                return
             msg = f"{ten_model}: {type(loi).__name__}: {loi}"
             danh_sach_loi.append(msg)
-            if "API_KEY_INVALID" in str(loi) or "PERMISSION_DENIED" in str(loi) or "404" in str(loi):
+            if "API_KEY_INVALID" in str(loi) or "PERMISSION_DENIED" in str(loi):
+                break
+            if "404" in str(loi):
                 continue
             break
 
-    return None, " | ".join(danh_sach_loi)
+    ket_qua_box["loi"] = " | ".join(danh_sach_loi)
 
 
 client = tao_client(KHOA_API)
@@ -539,6 +564,7 @@ def hien_tin(vai, noi_dung, gio):
 if "tin_nhan" not in st.session_state:
     st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": bay_gio()}]
     st.session_state.loi_gan_nhat = None
+    st.session_state.model_hieu_luc = None
 
 if not CO_SO_TAY:
     st.warning("Chưa đọc được nội dung `so-tay.md` trong repo.")
@@ -581,23 +607,34 @@ if cau_hoi:
         huong_dan_hien_tai = HUONG_DAN_GOC
         if st.session_state.che_do_noel:
             huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu dài dòng. Trả lời thẳng vào nội dung theo Sổ tay, "
+                "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu dài dòng. Trả lời thẳng, ngắn gọn theo Sổ tay, "
                 "kết thúc bằng lời chúc một mùa Giáng sinh an lành."
             )
 
-        models_thu = list(dict.fromkeys([m for m in [MODEL, *MODEL_DU_PHONG] if m]))
-        with st.spinner("Đang trả lời..."):
-            tra_loi, loi_api = goi_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan)
+        uu_tien = [st.session_state.model_hieu_luc, MODEL, *MODEL_DU_PHONG]
+        models_thu = list(dict.fromkeys([m for m in uu_tien if m]))
+        if not st.session_state.model_hieu_luc:
+            for m in lay_model_kha_dung(client, KHOA_API[:8]):
+                if m not in models_thu:
+                    models_thu.append(m)
 
-        if tra_loi is None:
+        ket_qua_box = {"model_ok": None, "loi": None}
+        with st.chat_message("assistant", avatar=ANH_BOT):
+            tra_loi = st.write_stream(
+                stream_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan, ket_qua_box)
+            )
+
+        if ket_qua_box["model_ok"]:
+            st.session_state.model_hieu_luc = ket_qua_box["model_ok"]
+            st.session_state.loi_gan_nhat = None
+        else:
+            loi_api = ket_qua_box["loi"]
             st.session_state.loi_gan_nhat = loi_api
             tra_loi = (
                 "Khóa API không hợp lệ. Chủ ứng dụng hãy kiểm tra lại GEMINI_API_KEY trong Secrets."
                 if loi_api and ("API_KEY_INVALID" in loi_api or "PERMISSION_DENIED" in loi_api)
                 else f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
             )
-        else:
-            st.session_state.loi_gan_nhat = None
 
     st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
     st.rerun()
