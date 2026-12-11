@@ -21,24 +21,26 @@ TEN_CONG_TY = "Masan Consumer"
 TEN_BOT = "Masan Consumer AI"
 TRANG_THAI = "Trợ lý AI · Phiên bản học tập"
 LOI_CHAO = (
+    "Mình là trợ lý AI chăm sóc khách hàng Masan Consumer phiên bản học tập. "
     "Mình hỗ trợ bạn tra cứu sản phẩm, điểm bán, giao hàng, đổi trả và chất lượng sản phẩm "
-    "của Masan Consumer theo sổ tay học tập. Bạn cần mình hỗ trợ gì hôm nay?"
+    "theo sổ tay. Bạn cần mình hỗ trợ gì hôm nay?"
 )
 
 CAU_HOI_GOI_Y = [
     "Masan Consumer có những sản phẩm nào?",
-    "Mình có thể mua sản phẩm ở đâu?",
-    "Phí giao hàng được tính như thế nào?",
-    "Sản phẩm bị lỗi thì phải làm sao?",
-    "Mua hàng có được tích điểm WinX không?",
+    "Sản phẩm mở ra có mùi lạ thì xử lý thế nào?",
+    "Hàng bị rách bao bì, rò rỉ thì hoàn hàng ra sao?",
+    "Mua ở WinMart bị lỗi thì đổi trả trong bao lâu?",
+    "Đơn online bị lỗi thì bao lâu được hoàn tiền?",
 ]
 GOI_Y_O_NHAP = "Nhập câu hỏi của bạn..."
 HOTLINE = "1800 6068"
+EMAIL_CSKH = "mch-hotline@msc.masangroup.com"
 MAU_CHU_DAO = "#005BAA"
 LOGO = "logo.png"
 CHU_DE_MAC_DINH = "noel"  # "noel", "tet" hoặc "thuong"
 HIEN_LOI_CHI_TIET = True
-MAX_KY_TU_SO_TAY = 16000  # giữ system prompt gọn để API phản hồi cực nhanh
+MAX_KY_TU_SO_TAY = 60000  # đọc trọn vẹn 100% Mục 1 -> Mục 11 của Sổ tay
 # =====================================================================================
 
 MODEL_MAC_DINH = "gemini-3.5-flash-lite"
@@ -46,6 +48,11 @@ MODEL_DU_PHONG = ["gemini-3.8-flash"]
 SO_TIN_TOI_DA = 40
 GIO_VN = timezone(timedelta(hours=7))
 THU_MUC = Path(__file__).parent
+
+CAU_CHUYEN_NHAN_VIEN = (
+    f"Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán "
+    f"hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
+)
 
 TU_KHOA_NOEL = (
     "noel", "giáng sinh", "giang sinh", "xmas", "christmas",
@@ -608,24 +615,72 @@ def tao_client(khoa):
     return genai.Client(api_key=khoa)
 
 
+def trich_phan_so_tay(van_ban: str) -> str:
+    """Nếu file so-tay.md chứa cả Google Doc dài, chỉ lấy đúng phần SỔ TAY CHÍNH SÁCH KHÁCH HÀNG."""
+    if not van_ban:
+        return ""
+    vi_tri_bat_dau = van_ban.find("# **SỔ TAY CHÍNH SÁCH KHÁCH HÀNG")
+    if vi_tri_bat_dau == -1:
+        vi_tri_bat_dau = van_ban.find("# SỔ TAY CHÍNH SÁCH KHÁCH HÀNG")
+    if vi_tri_bat_dau != -1:
+        van_ban = van_ban[vi_tri_bat_dau:]
+
+    for moc_ket in ("\n# prompt", "\n# **# prompt", "\n# kiểm thử", "\n# Luồng C"):
+        idx = van_ban.find(moc_ket)
+        if idx != -1:
+            van_ban = van_ban[:idx]
+            break
+    return van_ban.strip()
+
+
+def trich_phan_prompt(van_ban: str) -> str:
+    """Nếu file prompt.md chứa cả Google Doc dài, chỉ lấy đúng phần # VAI (ROLE) đến hết # VÍ DỤ."""
+    if not van_ban:
+        return ""
+    vi_tri_bat_dau = van_ban.find("# VAI (ROLE)")
+    if vi_tri_bat_dau != -1:
+        van_ban = van_ban[vi_tri_bat_dau:]
+    for moc_ket in ("\n# kiểm thử", "\n# Luồng C"):
+        idx = van_ban.find(moc_ket)
+        if idx != -1:
+            van_ban = van_ban[:idx]
+            break
+    return van_ban.strip()
+
+
 @st.cache_data
 def tao_huong_dan():
     prompt_file = THU_MUC / "prompt.md"
     so_tay_file = THU_MUC / "so-tay.md"
-    prompt = prompt_file.read_text(encoding="utf-8") if prompt_file.is_file() else ""
-    so_tay = so_tay_file.read_text(encoding="utf-8") if so_tay_file.is_file() else ""
+    raw_prompt = prompt_file.read_text(encoding="utf-8") if prompt_file.is_file() else ""
+    raw_so_tay = so_tay_file.read_text(encoding="utf-8") if so_tay_file.is_file() else ""
+
+    prompt = trich_phan_prompt(raw_prompt)
+    so_tay = trich_phan_so_tay(raw_so_tay)
 
     da_cat_so_tay = False
     if len(so_tay) > MAX_KY_TU_SO_TAY:
-        so_tay = so_tay[:MAX_KY_TU_SO_TAY] + "\n\n[Đã rút gọn sổ tay để tăng tốc độ phản hồi]"
+        so_tay = so_tay[:MAX_KY_TU_SO_TAY] + "\n\n[Đã rút gọn sổ tay]"
         da_cat_so_tay = True
 
+    quy_tac_bat_buoc = f"""
+QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
+1. Chỉ trả lời dựa trên SỔ TAY CHÍNH SÁCH KHÁCH HÀNG MASAN CONSUMER bên dưới (Mục 1 đến Mục 11). Đi thẳng vào trọng tâm câu hỏi của khách (2–4 câu, rõ số liệu, điều kiện, ngoại lệ), không lan man.
+2. Cuối câu trả lời, luôn ghi mục nguồn trong ngoặc, ví dụ: (Mục 3.1) hoặc (Mục 4.2, 4.6).
+3. Phân biệt rõ chính sách của Masan Consumer với chính sách của nhà bán lẻ (WinMart, Co.opmart, AEON, GO!), sàn TMĐT (Shopee, Lazada, TikTok Shop) và hội viên WinX. Ghi rõ nếu là dữ liệu mô phỏng hoặc tham khảo chưa xác minh độc lập.
+4. Nếu câu hỏi KHÔNG có trong sổ tay, chưa được xác minh, hoặc vượt thẩm quyền của AI học tập (kiểm tra đơn thật, hủy/sửa đơn, duyệt hoàn tiền, xóa tài khoản, B2B/tuyển dụng, sự cố sức khỏe, hoặc khách muốn gặp người thật), KHÔNG tự suy đoán và trả lời đúng mẫu chuẩn:
+   "{CAU_CHUYEN_NHAN_VIEN}"
+   (Nếu thuộc đầu mối riêng tại Mục 10.1 thì nêu thêm: WinMart 024 7106 6866, WinX 1900 2155, văn phòng B2B (+84) 28 6255 5660, hoặc cấp cứu y tế 115 nếu khẩn cấp).
+5. Không nhận mật khẩu, mã OTP, số thẻ ngân hàng hay thông tin cá nhân thật.
+""".strip()
+
     huong_dan = (
-        f"{prompt.strip()}\n\n"
-        f"SỔ TAY CHÍNH SÁCH KHÁCH HÀNG (Trả lời bám sát, ngắn gọn; thiếu thông tin thì dẫn hotline {HOTLINE}):\n\n"
-        f"{so_tay.strip()}"
+        f"{prompt}\n\n"
+        f"{quy_tac_bat_buoc}\n\n"
+        f"==================== SỔ TAY CHÍNH SÁCH KHÁCH HÀNG ====================\n\n"
+        f"{so_tay}"
     ).strip()
-    return huong_dan, bool(prompt.strip()), bool(so_tay.strip()), da_cat_so_tay
+    return huong_dan, bool(prompt), bool(so_tay), da_cat_so_tay
 
 
 @st.cache_data(ttl=3600)
@@ -645,7 +700,7 @@ def lay_model_kha_dung(_client, khoa_cache):
 
 def tao_contents(lich_su_tin_nhan):
     contents = []
-    for tin in lich_su_tin_nhan[-4:]:
+    for tin in lich_su_tin_nhan[-6:]:
         if tin is lich_su_tin_nhan[0] and tin["vai"] == "assistant":
             continue
         vai = "user" if tin["vai"] == "user" else "model"
@@ -665,7 +720,7 @@ def stream_gemini(client, models_thu, system_instruction, lich_su_tin_nhan, ket_
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction or None,
-                    temperature=0.2,
+                    temperature=0.1,
                     max_output_tokens=700,
                 ),
             )
@@ -727,7 +782,7 @@ if "tin_nhan" not in st.session_state:
 if not CO_SO_TAY:
     st.warning("Chưa đọc được nội dung `so-tay.md` trong repo.")
 elif DA_CAT_SO_TAY:
-    st.caption(f"Sổ tay rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để trả lời nhanh.")
+    st.caption(f"Sổ tay rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu.")
 
 nhan_ngay = (
     "🎄 Hôm nay · Mùa Giáng sinh 🎄" if la_noel
@@ -770,12 +825,12 @@ if cau_hoi:
         huong_dan_hien_tai = HUONG_DAN_GOC
         if st.session_state.chu_de == "noel":
             huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu dài dòng. Trả lời thẳng, ngắn gọn theo Sổ tay, "
+                "\n\nNGỮ CẢNH MÙA LỄ: Giữ nguyên nội dung chính xác theo Sổ tay, "
                 "kết thúc bằng lời chúc một mùa Giáng sinh an lành."
             )
         elif st.session_state.chu_de == "tet":
             huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH TẾT NGUYÊN ĐÁN: Không mở đầu dài dòng. Trả lời thẳng, ngắn gọn theo Sổ tay, "
+                "\n\nNGỮ CẢNH TẾT NGUYÊN ĐÁN: Giữ nguyên nội dung chính xác theo Sổ tay, "
                 "kết thúc bằng lời chúc năm mới an khang, thịnh vượng."
             )
 
