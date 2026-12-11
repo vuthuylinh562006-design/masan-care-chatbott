@@ -518,4 +518,5 @@ if cau_hoi:
 st.markdown(
     '<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
     'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật.</div>',
-    unsafe_allow_
+    unsafe_allow_html=True,
+)
