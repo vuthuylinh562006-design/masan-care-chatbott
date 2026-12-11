@@ -443,3 +443,135 @@ def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
         vai = "user" if tin["vai"] == "user" else "model"
         contents.append(
             types.Content(
+                role=vai,
+                parts=[types.Part.from_text(text=tin["noi_dung"])],
+            )
+        )
+
+    danh_sach_loi = []
+    for ten_model in models_thu:
+        try:
+            resp = client.models.generate_content(
+                model=ten_model,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction or None,
+                    temperature=0.3,
+                    max_output_tokens=1200,
+                ),
+            )
+            van_ban = trich_text_tu_response(resp)
+            if van_ban:
+                return van_ban, None
+
+            reason = ""
+            if getattr(resp, "candidates", None):
+                reason = str(getattr(resp.candidates[0], "finish_reason", ""))
+            danh_sach_loi.append(f"{ten_model}: phản hồi rỗng ({reason or 'no text'})")
+        except Exception as loi:
+            msg = f"{ten_model}: {type(loi).__name__}: {loi}"
+            danh_sach_loi.append(msg)
+            print("Gemini API error:", ascii(msg))
+            if "API_KEY_INVALID" in str(loi) or "PERMISSION_DENIED" in str(loi):
+                break
+
+    return None, " | ".join(danh_sach_loi)
+
+
+client = tao_client(KHOA_API)
+HUONG_DAN_GOC, CO_PROMPT, CO_SO_TAY, DA_CAT_SO_TAY = tao_huong_dan()
+ANH_BOT = str(THU_MUC / LOGO) if CO_LOGO else ":material/support_agent:"
+TRICH_MUC = re.compile(r"\s*\((Mục[^()]*)\)\s*$")
+
+
+def bay_gio():
+    return datetime.now(GIO_VN).strftime("%H:%M")
+
+
+def hien_tin(vai, noi_dung, gio):
+    nguon = ""
+    if vai == "assistant" and (m := TRICH_MUC.search(noi_dung)):
+        noi_dung, nguon = noi_dung[:m.start()], f'<span class="nguon">{html.escape(m.group(1))}</span>'
+    with st.chat_message(vai, avatar=ANH_BOT if vai == "assistant" else None):
+        st.markdown(noi_dung)
+    canh = "flex-end" if vai == "user" else "flex-start; padding-left:36px"
+    st.markdown(
+        f'<div class="meta" style="justify-content:{canh}">{nguon}<span>{gio}</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
+if "tin_nhan" not in st.session_state:
+    st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": bay_gio()}]
+    st.session_state.loi_gan_nhat = None
+
+if not CO_SO_TAY:
+    st.warning("Chưa đọc được nội dung `so-tay.md` trong repo. Bot sẽ chỉ dựa vào `prompt.md` nếu có.")
+elif DA_CAT_SO_TAY:
+    st.caption(f"Sổ tay đang được rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để đảm bảo phản hồi ổn định.")
+
+st.markdown(f'<div class="ngay">{"🎄 Hôm nay · Mùa Giáng sinh 🎄" if noel else "Hôm nay"}</div>', unsafe_allow_html=True)
+for tin in st.session_state.tin_nhan:
+    hien_tin(tin["vai"], tin["noi_dung"], tin["gio"])
+
+if HIEN_LOI_CHI_TIET and st.session_state.loi_gan_nhat:
+    st.error(f"Chi tiết lỗi API: {st.session_state.loi_gan_nhat}")
+
+cau_hoi = None
+if len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
+    with st.container(key="goi-y", horizontal=True):
+        for i, goi_y in enumerate(CAU_HOI_GOI_Y):
+            if st.button(goi_y, key=f"goi-y-{i}"):
+                cau_hoi = goi_y
+
+if len(st.session_state.tin_nhan) >= SO_TIN_TOI_DA:
+    st.info(f"Cuộc trò chuyện đã dài. Bạn bấm **Chat mới** hoặc gọi {HOTLINE} nhé.")
+    st.stop()
+
+cau_hoi = st.chat_input(GOI_Y_O_NHAP, max_chars=500) or cau_hoi
+
+if cau_hoi:
+    gio_hoi = bay_gio()
+    st.session_state.tin_nhan.append({"vai": "user", "noi_dung": cau_hoi, "gio": gio_hoi})
+    hien_tin("user", cau_hoi, gio_hoi)
+
+    if la_lenh_tat_noel(cau_hoi):
+        st.session_state.che_do_noel = False
+        st.session_state.loi_gan_nhat = None
+        tra_loi = "Đã tắt nền và hiệu ứng Noel. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
+    else:
+        if co_chu_de_noel(cau_hoi):
+            st.session_state.che_do_noel = True
+
+        huong_dan_hien_tai = HUONG_DAN_GOC
+        if st.session_state.che_do_noel:
+            huong_dan_hien_tai += (
+                "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu bằng lời chào dài dòng tự giới thiệu tên bot. "
+                "Trả lời thẳng vào nội dung theo Sổ tay, và ở phần kết câu trả lời hãy chúc người dùng "
+                "một mùa Giáng sinh an lành."
+            )
+
+        models_thu = [m for m in [MODEL, *MODEL_DU_PHONG] if m]
+        models_thu = list(dict.fromkeys(models_thu))
+
+        with st.spinner("Đang tra cứu sổ tay & trả lời..."):
+            tra_loi, loi_api = goi_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan)
+
+        if tra_loi is None:
+            st.session_state.loi_gan_nhat = loi_api
+            if loi_api and ("API_KEY_INVALID" in loi_api or "PERMISSION_DENIED" in loi_api):
+                tra_loi = "Khóa API không hợp lệ. Chủ ứng dụng hãy kiểm tra lại GEMINI_API_KEY trong Secrets."
+            else:
+                tra_loi = f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
+        else:
+            st.session_state.loi_gan_nhat = None
+
+    st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
+    st.rerun()
+
+st.markdown(
+    '<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
+    'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật. '
+    'Chúc bạn một mùa Giáng sinh an lành! 🎄</div>',
+    unsafe_allow_html=True,
+)
