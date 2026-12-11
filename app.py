@@ -214,6 +214,31 @@ header[data-testid="stHeader"] {{ display: none; }}
   100% {{ transform: translate3d(32px, 108vh, 0) rotate(360deg); opacity: .2; }}
 }}
 
+/* Đoàn tuần lộc chạy giữa màn hình */
+.tuan-loc-giua {{
+  position: fixed; top: 48%; left: -320px; z-index: 1;
+  display: flex; align-items: center; gap: 14px;
+  pointer-events: none; user-select: none;
+  opacity: .78; filter: drop-shadow(0 8px 16px rgba(15, 45, 78, 0.16));
+  animation: tuan-loc-chay 16s linear infinite;
+}}
+.tuan-loc-con {{
+  display: inline-block; font-size: 38px;
+  animation: nuoc-kieu .42s ease-in-out infinite alternate;
+}}
+.tuan-loc-con:nth-child(2) {{ animation-delay: .12s; font-size: 42px; }}
+.tuan-loc-con:nth-child(3) {{ animation-delay: .24s; font-size: 36px; }}
+.tuan-loc-xe {{ font-size: 34px; margin-right: 4px; }}
+@keyframes tuan-loc-chay {{
+  0% {{ transform: translate3d(-120px, 0, 0); }}
+  50% {{ transform: translate3d(56vw, -18px, 0); }}
+  100% {{ transform: translate3d(125vw, 6px, 0); }}
+}}
+@keyframes nuoc-kieu {{
+  0% {{ transform: translateY(0) rotate(-4deg); }}
+  100% {{ transform: translateY(-9px) rotate(5deg); }}
+}}
+
 .santa-nen {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
 .santa-bay {{
   position: fixed; bottom: 26px; left: -210px; display: flex; align-items: center; gap: 8px;
@@ -250,6 +275,12 @@ if noel:
     st.markdown(
         f'<div class="noel-bg" aria-hidden="true">{cac_sao}<div class="doi-tuyet"></div></div>'
         f'<div class="tuyet-lop" aria-hidden="true">{bong_tuyet}</div>'
+        f'<div class="tuan-loc-giua" aria-hidden="true">'
+        f'  <span class="tuan-loc-xe">🛷</span>'
+        f'  <span class="tuan-loc-con">🦌</span>'
+        f'  <span class="tuan-loc-con">🦌</span>'
+        f'  <span class="tuan-loc-con">🦌</span>'
+        f'</div>'
         f'<div class="santa-nen" aria-hidden="true">'
         f'  <div class="santa-bay">{SANTA_SVG}</div>'
         f'  <div class="cay-thong-goc">🎄</div>'
