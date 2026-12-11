@@ -34,17 +34,17 @@ CAU_HOI_GOI_Y = [
 ]
 GOI_Y_O_NHAP = "Nhập câu hỏi của bạn..."
 HOTLINE = "1800 6068"
-MAU_CHU_DAO = "#005BAA"  # màu thương hiệu, mã hex; chữ trên bóng chat tự đổi trắng/đen cho dễ đọc
-LOGO = "logo.png"  # tệp ảnh vuông cùng thư mục; nếu không có, ảnh đại diện là chữ cái đầu của công ty
-BAT_NOEL_MAC_DINH = True  # True nếu muốn bật sẵn nền Noel ngay từ đầu
-HIEN_LOI_CHI_TIET = True  # True để hiện lỗi API ngay trên giao diện khi kiểm thử
-MAX_KY_TU_SO_TAY = 40000  # tránh prompt quá dài làm API chậm hoặc trả rỗng
+MAU_CHU_DAO = "#005BAA"
+LOGO = "logo.png"
+BAT_NOEL_MAC_DINH = True
+HIEN_LOI_CHI_TIET = True
+MAX_KY_TU_SO_TAY = 18000  # giảm độ dài system prompt để phản hồi nhanh hơn
 # =====================================================================================
 
 MODEL_MAC_DINH = "gemini-2.5-flash"
-MODEL_DU_PHONG = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.8-flash"]
-SO_TIN_TOI_DA = 40  # giới hạn mỗi lượt truy cập, tránh một người dùng hết hạn mức miễn phí
-GIO_VN = timezone(timedelta(hours=7))  # máy chủ Streamlit chạy giờ UTC
+MODEL_DU_PHONG = ["gemini-2.5-flash-lite"]
+SO_TIN_TOI_DA = 40
+GIO_VN = timezone(timedelta(hours=7))
 THU_MUC = Path(__file__).parent
 
 TU_KHOA_NOEL = (
@@ -73,7 +73,6 @@ st.set_page_config(page_title=f"{TEN_BOT} · {TEN_CONG_TY}", page_icon="💬", l
 
 
 def mau_chu_tren(mau_nen):
-    """Trả về chữ trắng hoặc gần đen, bên nào tương phản hơn với màu nền."""
     r, g, b = (int(mau_nen.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
     sang = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)]
     l = 0.2126 * sang[0] + 0.7152 * sang[1] + 0.0722 * sang[2]
@@ -190,32 +189,24 @@ header[data-testid="stHeader"] {{ display: none; }}
 [data-testid="stChatInputSubmitButton"] {{ background: var(--nhan) !important; color: var(--chu-tren-nhan) !important; border-radius: 50%; }}
 .chu-thich {{ text-align: center; font-size: 12px; line-height: 16px; color: var(--chu-mo); margin-top: 16px; }}
 
-/* Bầu trời tuyết sáng + đồi tuyết mềm */
 .noel-bg {{ position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }}
 .sao {{
   position: absolute; border-radius: 50%; background: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
-  animation: lap-lanh ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.95); animation: lap-lanh ease-in-out infinite;
 }}
 .doi-tuyet {{
   position: fixed; left: -12%; right: -12%; bottom: -56px; height: 155px;
-  background:
-    radial-gradient(65% 95% at 20% 35%, #ffffff 0%, rgba(255,255,255,0.85) 65%, transparent 100%),
-    radial-gradient(75% 95% at 80% 40%, rgba(224, 242, 254, 0.92) 0%, transparent 72%);
+  background: radial-gradient(65% 95% at 20% 35%, #ffffff 0%, rgba(255,255,255,0.85) 65%, transparent 100%),
+              radial-gradient(75% 95% at 80% 40%, rgba(224, 242, 254, 0.92) 0%, transparent 72%);
   border-top-left-radius: 65%; border-top-right-radius: 55%;
   box-shadow: 0 -10px 30px rgba(148, 163, 184, 0.14);
 }}
-@keyframes lap-lanh {{
-  0%, 100% {{ opacity: .25; transform: scale(.85); }}
-  50% {{ opacity: .9; transform: scale(1.25); }}
-}}
+@keyframes lap-lanh {{ 0%, 100% {{ opacity: .25; transform: scale(.85); }} 50% {{ opacity: .9; transform: scale(1.25); }} }}
 
-/* Tuyết rơi nổi bật trên nền trắng */
 .tuyet-lop {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
 .bong-tuyet {{
   position: absolute; top: -12px; color: #7dd3fc;
-  text-shadow: 0 1px 4px rgba(14, 116, 144, 0.18);
-  animation: roi linear infinite; user-select: none;
+  text-shadow: 0 1px 4px rgba(14, 116, 144, 0.18); animation: roi linear infinite; user-select: none;
 }}
 @keyframes roi {{
   0% {{ transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }}
@@ -223,7 +214,6 @@ header[data-testid="stHeader"] {{ display: none; }}
   100% {{ transform: translate3d(32px, 108vh, 0) rotate(360deg); opacity: .2; }}
 }}
 
-/* Ông già Noel bay nền */
 .santa-nen {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
 .santa-bay {{
   position: fixed; bottom: 26px; left: -210px; display: flex; align-items: center; gap: 8px;
@@ -272,10 +262,10 @@ components.html(
     <script>
     (function () {{
       const enabled = {str(noel).lower()};
-      const doc = window.parent && window.parent.document;
+      const win = window.parent;
+      const doc = win && win.document;
       if (!doc || !doc.body) return;
 
-      const win = window.parent;
       if (win.__noelCursorCleanup) {{
         win.__noelCursorCleanup();
         win.__noelCursorCleanup = null;
@@ -285,54 +275,74 @@ components.html(
       const style = doc.createElement("style");
       style.id = "noel-cursor-style";
       style.textContent = `
+        #noel-santa-follower {{
+          position: fixed; left: 0; top: 0; font-size: 30px; pointer-events: none;
+          z-index: 9998; user-select: none; will-change: transform;
+          filter: drop-shadow(0 6px 12px rgba(15, 45, 78, 0.25));
+        }}
         .noel-cursor-particle {{
           position: fixed; pointer-events: none; z-index: 9999;
           user-select: none; transform: translate(-50%, -50%) scale(0.75);
-          transition: transform 0.85s cubic-bezier(.22,1,.36,1), opacity 0.85s ease-out;
+          transition: transform 0.75s cubic-bezier(.22,1,.36,1), opacity 0.75s ease-out;
           opacity: 0.98; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
         }}
       `;
       doc.head.appendChild(style);
 
+      const santa = doc.createElement("div");
+      santa.id = "noel-santa-follower";
+      santa.textContent = "🎅";
+      doc.body.appendChild(santa);
+
+      let targetX = -120, targetY = -120;
+      let curX = -120, curY = -120;
+      let lastDx = 0;
+      let rafId = null;
       let lastSpawn = 0;
-      let tick = 0;
+
       const onMove = function (e) {{
+        lastDx = e.clientX - targetX;
+        targetX = e.clientX + 22;
+        targetY = e.clientY - 26;
+
         const now = performance.now();
-        if (now - lastSpawn < 65) return;
+        if (now - lastSpawn < 80) return;
         lastSpawn = now;
-        tick += 1;
 
         const el = doc.createElement("span");
         el.className = "noel-cursor-particle";
-        if (tick % 6 === 0) {{
-          el.textContent = "🎅";
-          el.style.fontSize = "20px";
-        }} else if (tick % 3 === 0) {{
-          el.textContent = "✦";
-          el.style.color = "#d97706";
-          el.style.fontSize = (13 + Math.random() * 6).toFixed(0) + "px";
-        }} else {{
-          el.textContent = "❄";
-          el.style.color = "#0284c7";
-          el.style.fontSize = (12 + Math.random() * 9).toFixed(0) + "px";
-        }}
+        el.textContent = Math.random() < 0.28 ? "✦" : "❄";
+        el.style.color = el.textContent === "✦" ? "#d97706" : "#0284c7";
+        el.style.fontSize = (12 + Math.random() * 8).toFixed(0) + "px";
         el.style.left = e.clientX + "px";
         el.style.top = e.clientY + "px";
         doc.body.appendChild(el);
 
         requestAnimationFrame(() => {{
-          const dx = (Math.random() - 0.5) * 44;
-          const dy = 24 + Math.random() * 38;
-          el.style.transform = `translate(calc(-50% + ${{dx}}px), calc(-50% + ${{dy}}px)) rotate(${{(Math.random() - 0.5) * 90}}deg) scale(1.15)`;
+          const dx = (Math.random() - 0.5) * 36;
+          const dy = 20 + Math.random() * 30;
+          el.style.transform = `translate(calc(-50% + ${{dx}}px), calc(-50% + ${{dy}}px)) rotate(${{(Math.random() - 0.5) * 90}}deg) scale(1.1)`;
           el.style.opacity = "0";
         }});
+        setTimeout(() => el.remove(), 780);
+      }};
 
-        setTimeout(() => el.remove(), 880);
+      const loop = function () {{
+        curX += (targetX - curX) * 0.16;
+        curY += (targetY - curY) * 0.16;
+        const flip = lastDx < -1 ? -1 : 1;
+        const tilt = Math.max(-14, Math.min(14, lastDx * 0.35));
+        santa.style.transform = `translate3d(${{curX.toFixed(1)}}px, ${{curY.toFixed(1)}}px, 0) scaleX(${{flip}}) rotate(${{tilt.toFixed(1)}}deg)`;
+        rafId = win.requestAnimationFrame(loop);
       }};
 
       doc.addEventListener("mousemove", onMove, {{ passive: true }});
+      rafId = win.requestAnimationFrame(loop);
+
       win.__noelCursorCleanup = function () {{
         doc.removeEventListener("mousemove", onMove);
+        if (rafId) win.cancelAnimationFrame(rafId);
+        santa.remove();
         const oldStyle = doc.getElementById("noel-cursor-style");
         if (oldStyle) oldStyle.remove();
       }};
@@ -407,13 +417,12 @@ def tao_huong_dan():
 
     da_cat_so_tay = False
     if len(so_tay) > MAX_KY_TU_SO_TAY:
-        so_tay = so_tay[:MAX_KY_TU_SO_TAY] + "\n\n[Đã rút gọn sổ tay để đảm bảo tốc độ phản hồi]"
+        so_tay = so_tay[:MAX_KY_TU_SO_TAY] + "\n\n[Đã rút gọn sổ tay để tăng tốc độ phản hồi]"
         da_cat_so_tay = True
 
     huong_dan = (
         f"{prompt.strip()}\n\n"
-        f"SỔ TAY CHÍNH SÁCH KHÁCH HÀNG (BẮT BUỘC TRẢ LỜI BÁM SÁT NỘI DUNG DƯỚI ĐÂY; "
-        f"NẾU KHÔNG CÓ TRONG SỔ TAY THÌ NÓI RÕ CHƯA CÓ THÔNG TIN VÀ HƯỚNG DẪN GỌI HOTLINE {HOTLINE}):\n\n"
+        f"SỔ TAY CHÍNH SÁCH KHÁCH HÀNG (Trả lời bám sát, ngắn gọn; thiếu thông tin thì dẫn hotline {HOTLINE}):\n\n"
         f"{so_tay.strip()}"
     ).strip()
     return huong_dan, bool(prompt.strip()), bool(so_tay.strip()), da_cat_so_tay
@@ -423,11 +432,8 @@ def trich_text_tu_response(resp) -> str:
     van_ban = (getattr(resp, "text", None) or "").strip()
     if van_ban:
         return van_ban
-
-    candidates = getattr(resp, "candidates", None) or []
-    for cand in candidates:
-        content = getattr(cand, "content", None)
-        parts = getattr(content, "parts", None) or []
+    for cand in getattr(resp, "candidates", None) or []:
+        parts = getattr(getattr(cand, "content", None), "parts", None) or []
         texts = [getattr(p, "text", "") for p in parts if getattr(p, "text", None)]
         if texts:
             return "\n".join(texts).strip()
@@ -435,18 +441,12 @@ def trich_text_tu_response(resp) -> str:
 
 
 def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
-    tin_gan_nhat = lich_su_tin_nhan[-12:]
     contents = []
-    for tin in tin_gan_nhat:
+    for tin in lich_su_tin_nhan[-6:]:
         if tin is lich_su_tin_nhan[0] and tin["vai"] == "assistant":
             continue
         vai = "user" if tin["vai"] == "user" else "model"
-        contents.append(
-            types.Content(
-                role=vai,
-                parts=[types.Part.from_text(text=tin["noi_dung"])],
-            )
-        )
+        contents.append(types.Content(role=vai, parts=[types.Part.from_text(text=tin["noi_dung"])]))
 
     danh_sach_loi = []
     for ten_model in models_thu:
@@ -456,24 +456,20 @@ def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction or None,
-                    temperature=0.3,
-                    max_output_tokens=1200,
+                    temperature=0.25,
+                    max_output_tokens=800,
                 ),
             )
             van_ban = trich_text_tu_response(resp)
             if van_ban:
                 return van_ban, None
-
-            reason = ""
-            if getattr(resp, "candidates", None):
-                reason = str(getattr(resp.candidates[0], "finish_reason", ""))
-            danh_sach_loi.append(f"{ten_model}: phản hồi rỗng ({reason or 'no text'})")
+            danh_sach_loi.append(f"{ten_model}: phản hồi rỗng")
         except Exception as loi:
             msg = f"{ten_model}: {type(loi).__name__}: {loi}"
             danh_sach_loi.append(msg)
-            print("Gemini API error:", ascii(msg))
-            if "API_KEY_INVALID" in str(loi) or "PERMISSION_DENIED" in str(loi):
-                break
+            if "API_KEY_INVALID" in str(loi) or "PERMISSION_DENIED" in str(loi) or "404" in str(loi):
+                continue
+            break
 
     return None, " | ".join(danh_sach_loi)
 
@@ -495,10 +491,7 @@ def hien_tin(vai, noi_dung, gio):
     with st.chat_message(vai, avatar=ANH_BOT if vai == "assistant" else None):
         st.markdown(noi_dung)
     canh = "flex-end" if vai == "user" else "flex-start; padding-left:36px"
-    st.markdown(
-        f'<div class="meta" style="justify-content:{canh}">{nguon}<span>{gio}</span></div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown(f'<div class="meta" style="justify-content:{canh}">{nguon}<span>{gio}</span></div>', unsafe_allow_html=True)
 
 
 if "tin_nhan" not in st.session_state:
@@ -506,9 +499,9 @@ if "tin_nhan" not in st.session_state:
     st.session_state.loi_gan_nhat = None
 
 if not CO_SO_TAY:
-    st.warning("Chưa đọc được nội dung `so-tay.md` trong repo. Bot sẽ chỉ dựa vào `prompt.md` nếu có.")
+    st.warning("Chưa đọc được nội dung `so-tay.md` trong repo.")
 elif DA_CAT_SO_TAY:
-    st.caption(f"Sổ tay đang được rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để đảm bảo phản hồi ổn định.")
+    st.caption(f"Sổ tay rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để trả lời nhanh.")
 
 st.markdown(f'<div class="ngay">{"🎄 Hôm nay · Mùa Giáng sinh 🎄" if noel else "Hôm nay"}</div>', unsafe_allow_html=True)
 for tin in st.session_state.tin_nhan:
@@ -546,23 +539,21 @@ if cau_hoi:
         huong_dan_hien_tai = HUONG_DAN_GOC
         if st.session_state.che_do_noel:
             huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu bằng lời chào dài dòng tự giới thiệu tên bot. "
-                "Trả lời thẳng vào nội dung theo Sổ tay, và ở phần kết câu trả lời hãy chúc người dùng "
-                "một mùa Giáng sinh an lành."
+                "\n\nNGỮ CẢNH MÙA LỄ: Không mở đầu dài dòng. Trả lời thẳng vào nội dung theo Sổ tay, "
+                "kết thúc bằng lời chúc một mùa Giáng sinh an lành."
             )
 
-        models_thu = [m for m in [MODEL, *MODEL_DU_PHONG] if m]
-        models_thu = list(dict.fromkeys(models_thu))
-
-        with st.spinner("Đang tra cứu sổ tay & trả lời..."):
+        models_thu = list(dict.fromkeys([m for m in [MODEL, *MODEL_DU_PHONG] if m]))
+        with st.spinner("Đang trả lời..."):
             tra_loi, loi_api = goi_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan)
 
         if tra_loi is None:
             st.session_state.loi_gan_nhat = loi_api
-            if loi_api and ("API_KEY_INVALID" in loi_api or "PERMISSION_DENIED" in loi_api):
-                tra_loi = "Khóa API không hợp lệ. Chủ ứng dụng hãy kiểm tra lại GEMINI_API_KEY trong Secrets."
-            else:
-                tra_loi = f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
+            tra_loi = (
+                "Khóa API không hợp lệ. Chủ ứng dụng hãy kiểm tra lại GEMINI_API_KEY trong Secrets."
+                if loi_api and ("API_KEY_INVALID" in loi_api or "PERMISSION_DENIED" in loi_api)
+                else f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
+            )
         else:
             st.session_state.loi_gan_nhat = None
 
