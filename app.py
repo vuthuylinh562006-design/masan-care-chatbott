@@ -21,9 +21,8 @@ TEN_CONG_TY = "Masan Consumer"
 TEN_BOT = "Masan Consumer AI"
 TRANG_THAI = "Trợ lý AI · Phiên bản học tập"
 LOI_CHAO = (
-    "Xin chào! Mình là Masan Consumer AI, trợ lý AI chăm sóc khách hàng phiên bản học tập. "
-    "Mình hỗ trợ bạn về thông tin sản phẩm, điểm bán, giao hàng, đổi trả và chất lượng sản phẩm. "
-    "Bạn cần mình hỗ trợ gì hôm nay?"
+    "Mình hỗ trợ bạn tra cứu sản phẩm, điểm bán, giao hàng, đổi trả và chất lượng sản phẩm "
+    "của Masan Consumer theo sổ tay học tập. Bạn cần mình hỗ trợ gì hôm nay?"
 )
 
 CAU_HOI_GOI_Y = [
@@ -39,7 +38,7 @@ MAU_CHU_DAO = "#005BAA"  # màu thương hiệu, mã hex; chữ trên bóng chat
 LOGO = "logo.png"  # tệp ảnh vuông cùng thư mục; nếu không có, ảnh đại diện là chữ cái đầu của công ty
 BAT_NOEL_MAC_DINH = True  # True nếu muốn bật sẵn nền Noel ngay từ đầu
 HIEN_LOI_CHI_TIET = True  # True để hiện lỗi API ngay trên giao diện khi kiểm thử
-MAX_KY_TU_SO_TAY = 28000  # tránh prompt quá dài làm API chậm hoặc trả rỗng
+MAX_KY_TU_SO_TAY = 40000  # tránh prompt quá dài làm API chậm hoặc trả rỗng
 # =====================================================================================
 
 MODEL_MAC_DINH = "gemini-2.5-flash"
@@ -56,8 +55,8 @@ LENH_TAT_NOEL = ("tắt noel", "tat noel", "tắt giáng sinh", "tat giang sinh"
 
 SANTA_SVG = (
     '<svg class="santa-svg" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg">'
-    '<path d="M16 74H136C149 74 159 64 159 51" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>'
-    '<path d="M38 74V85M124 74V85" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>'
+    '<path d="M16 74H136C149 74 159 64 159 51" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>'
+    '<path d="M38 74V85M124 74V85" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>'
     '<path d="M46 42H118L112 72H52L46 42Z" fill="#dc2626"/>'
     '<rect x="75" y="42" width="12" height="30" fill="#111827"/>'
     '<rect x="76" y="53" width="10" height="10" rx="2" fill="#facc15"/>'
@@ -110,21 +109,21 @@ st.markdown(f"""
 <style>
 :root {{
   --nhan: {nhan_hien_tai}; --chu-tren-nhan: {chu_tren_nhan_hien_tai};
-  --nen: {"#09192b" if noel else "#f4f4f5"};
-  --the: {"rgba(16, 42, 68, 0.86)" if noel else "#ffffff"};
-  --bong-bot: {"rgba(25, 62, 94, 0.9)" if noel else "#ececee"};
-  --duong: {"rgba(255, 255, 255, .16)" if noel else "rgba(17,18,20,.08)"};
-  --chu: {"#f8fafc" if noel else "#17181a"};
-  --chu-phu: {"#cbd5e1" if noel else "#55575d"};
-  --chu-mo: {"#94a3b8" if noel else "#74767c"};
+  --nen: {"#f6f9fc" if noel else "#f4f4f5"};
+  --the: {"rgba(255, 255, 255, 0.90)" if noel else "#ffffff"};
+  --bong-bot: {"rgba(238, 245, 252, 0.96)" if noel else "#ececee"};
+  --duong: {"rgba(15, 45, 78, 0.12)" if noel else "rgba(17,18,20,.08)"};
+  --chu: {"#0f2438" if noel else "#17181a"};
+  --chu-phu: {"#3b556e" if noel else "#55575d"};
+  --chu-mo: {"#647c94" if noel else "#74767c"};
   --cong: cubic-bezier(.22,1,.36,1);
 }}
 .stApp {{
   background: {
-    "radial-gradient(ellipse 80% 45% at 20% 0%, rgba(16, 185, 129, 0.22), transparent 60%),"
-    "radial-gradient(ellipse 75% 45% at 85% 8%, rgba(239, 68, 68, 0.20), transparent 60%),"
-    "radial-gradient(circle at 50% 100%, rgba(226, 232, 240, 0.16), transparent 48%),"
-    "linear-gradient(180deg, #061322 0%, #0d253d 52%, #133638 100%)"
+    "radial-gradient(ellipse 90% 45% at 15% 0%, rgba(186, 230, 253, 0.55), transparent 62%),"
+    "radial-gradient(ellipse 80% 42% at 88% 6%, rgba(254, 202, 202, 0.32), transparent 60%),"
+    "radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.95), transparent 55%),"
+    "linear-gradient(180deg, #eef5fb 0%, #f8fbff 55%, #ffffff 100%)"
     if noel else "var(--nen)"
   };
 }}
@@ -134,8 +133,8 @@ header[data-testid="stHeader"] {{ display: none; }}
 .dau-chat {{
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
   margin: 0 -16px 8px; padding: 12px 16px; background: var(--the);
-  backdrop-filter: blur(12px); border-bottom: 1px solid var(--duong);
-  {"box-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 -1px 0 rgba(250,204,21,.22);" if noel else ""}
+  backdrop-filter: blur(14px); border-bottom: 1px solid var(--duong);
+  {"box-shadow: 0 8px 24px rgba(15, 45, 78, 0.08), inset 0 -1px 0 rgba(185, 28, 28, 0.16);" if noel else ""}
 }}
 .dai-dien {{ width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center;
   background: var(--nhan); color: var(--chu-tren-nhan); font-weight: 600; font-size: 17px; overflow: hidden; }}
@@ -144,24 +143,24 @@ header[data-testid="stHeader"] {{ display: none; }}
 .dau-chat .ten, .dau-chat .trang-thai {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .dau-chat .ten {{ font-size: 16px; font-weight: 600; color: var(--chu); line-height: 20px; }}
 .dau-chat .trang-thai {{ font-size: 13px; color: var(--chu-mo); line-height: 18px; display: block; }}
-.dau-chat .cham {{ display: inline-block; margin-right: 6px; vertical-align: 1px; width: 8px; height: 8px; border-radius: 50%; background: {"#facc15" if noel else "#16a34a"}; }}
+.dau-chat .cham {{ display: inline-block; margin-right: 6px; vertical-align: 1px; width: 8px; height: 8px; border-radius: 50%; background: {"#dc2626" if noel else "#16a34a"}; }}
 .dau-chat .goi {{ margin-left: auto; flex: none; white-space: nowrap; font-size: 13px; color: var(--chu-phu); text-decoration: none;
   padding: 6px 12px; border: 1px solid var(--duong); border-radius: 8px; transition: background-color .15s var(--cong); }}
-.dau-chat .goi:hover {{ background: rgba(255,255,255,.1); }}
+.dau-chat .goi:hover {{ background: rgba(15, 45, 78, 0.05); }}
 .ngay {{ text-align: center; font-size: 12px; color: var(--chu-mo); margin: 8px 0 12px; }}
 
 [data-testid="stChatMessage"] {{ background: transparent !important; padding: 2px 0; gap: 8px; align-items: flex-end; }}
 [data-testid="stChatMessageContent"] {{
   max-width: 78%; flex: 0 1 auto; margin: 0 !important; padding: 8px 14px; border-radius: 18px;
   background: var(--bong-bot); color: var(--chu); border: 1px solid var(--duong);
-  {"box-shadow: 0 6px 18px rgba(0,0,0,.22);" if noel else ""}
+  {"box-shadow: 0 6px 18px rgba(15, 45, 78, 0.06);" if noel else ""}
 }}
 [data-testid="stChatMessageContent"] p {{ font-size: 15px; line-height: 22px; margin: 0 0 6px; }}
 [data-testid="stChatMessageContent"] p:last-child {{ margin-bottom: 0; }}
 [data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {{ flex-direction: row-reverse; }}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {{
-  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: #ffffff; border-color: rgba(254,240,138,.35); }}
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: #ffffff; border-color: rgba(255,255,255,.35); }}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] * {{
   color: #ffffff; }}
 [data-testid="stChatMessageAvatarUser"] {{ display: none; }}
@@ -174,9 +173,9 @@ header[data-testid="stHeader"] {{ display: none; }}
 
 .st-key-goi-y {{ padding-left: 36px; gap: 8px; }}
 .st-key-goi-y button {{ border-radius: 18px; min-height: 36px; padding: 6px 14px; background: var(--the);
-  border: 1px solid var(--nhan); color: var(--chu); font-size: 14px;
+  border: 1px solid rgba(185, 28, 28, 0.35); color: var(--chu); font-size: 14px;
   transition: background-color .15s var(--cong), transform .15s var(--cong); }}
-.st-key-goi-y button:hover {{ background: color-mix(in srgb, var(--nhan) 24%, var(--the)); border-color: #facc15; color: var(--chu); }}
+.st-key-goi-y button:hover {{ background: rgba(220, 38, 38, 0.08); border-color: #b91c1c; color: var(--chu); }}
 .st-key-goi-y button:active {{ transform: scale(.98); }}
 .st-key-goi-y button p {{ font-size: 14px; }}
 
@@ -185,50 +184,56 @@ header[data-testid="stHeader"] {{ display: none; }}
   color: var(--chu); font-size: 12px; padding: 2px 10px; min-height: 30px;
 }}
 
-[data-testid="stBottom"] > div {{ background: {"rgba(7, 21, 37, 0.92)" if noel else "var(--nen)"}; }}
-[data-testid="stChatInput"] > div {{ border-radius: 22px; background: var(--the); border: 1px solid var(--duong); }}
-[data-testid="stChatInput"]:focus-within > div {{ border-color: {"#facc15" if noel else "var(--nhan)"}; }}
+[data-testid="stBottom"] > div {{ background: {"rgba(246, 249, 252, 0.92)" if noel else "var(--nen)"}; }}
+[data-testid="stChatInput"] > div {{ border-radius: 22px; background: #ffffff; border: 1px solid var(--duong); }}
+[data-testid="stChatInput"]:focus-within > div {{ border-color: {"#b91c1c" if noel else "var(--nhan)"}; }}
 [data-testid="stChatInputSubmitButton"] {{ background: var(--nhan) !important; color: var(--chu-tren-nhan) !important; border-radius: 50%; }}
 .chu-thich {{ text-align: center; font-size: 12px; line-height: 16px; color: var(--chu-mo); margin-top: 16px; }}
 
-/* Bầu trời sao + đồi tuyết */
+/* Bầu trời tuyết sáng + đồi tuyết mềm */
 .noel-bg {{ position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }}
 .sao {{
-  position: absolute; border-radius: 50%; background: #fef9c3;
+  position: absolute; border-radius: 50%; background: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
   animation: lap-lanh ease-in-out infinite;
 }}
 .doi-tuyet {{
-  position: fixed; left: -10%; right: -10%; bottom: -46px; height: 120px;
-  background: radial-gradient(65% 95% at 22% 35%, rgba(226,232,240,.22), transparent 70%),
-              radial-gradient(70% 95% at 78% 40%, rgba(241,245,249,.18), transparent 72%);
-  border-top-left-radius: 60%; border-top-right-radius: 50%;
-  filter: blur(2px);
+  position: fixed; left: -12%; right: -12%; bottom: -56px; height: 155px;
+  background:
+    radial-gradient(65% 95% at 20% 35%, #ffffff 0%, rgba(255,255,255,0.85) 65%, transparent 100%),
+    radial-gradient(75% 95% at 80% 40%, rgba(224, 242, 254, 0.92) 0%, transparent 72%);
+  border-top-left-radius: 65%; border-top-right-radius: 55%;
+  box-shadow: 0 -10px 30px rgba(148, 163, 184, 0.14);
 }}
 @keyframes lap-lanh {{
-  0%, 100% {{ opacity: .22; transform: scale(.85); }}
-  50% {{ opacity: .95; transform: scale(1.2); }}
+  0%, 100% {{ opacity: .25; transform: scale(.85); }}
+  50% {{ opacity: .9; transform: scale(1.25); }}
 }}
 
-/* Tuyết rơi */
+/* Tuyết rơi nổi bật trên nền trắng */
 .tuyet-lop {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
-.bong-tuyet {{ position: absolute; top: -12px; color: rgba(255, 255, 255, .85); animation: roi linear infinite; user-select: none; }}
+.bong-tuyet {{
+  position: absolute; top: -12px; color: #7dd3fc;
+  text-shadow: 0 1px 4px rgba(14, 116, 144, 0.18);
+  animation: roi linear infinite; user-select: none;
+}}
 @keyframes roi {{
   0% {{ transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }}
-  12% {{ opacity: .92; }}
-  100% {{ transform: translate3d(32px, 108vh, 0) rotate(360deg); opacity: .22; }}
+  12% {{ opacity: .85; }}
+  100% {{ transform: translate3d(32px, 108vh, 0) rotate(360deg); opacity: .2; }}
 }}
 
 /* Ông già Noel bay nền */
 .santa-nen {{ position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }}
 .santa-bay {{
   position: fixed; bottom: 26px; left: -210px; display: flex; align-items: center; gap: 8px;
-  opacity: .55; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .42));
+  opacity: .72; filter: drop-shadow(0 8px 16px rgba(15, 45, 78, 0.16));
   animation: santa-luot 20s linear infinite; user-select: none;
 }}
 .santa-svg {{ width: 132px; height: auto; }}
 .cay-thong-goc {{
-  position: fixed; bottom: 8px; right: 18px; font-size: 56px; opacity: .38;
-  filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); user-select: none;
+  position: fixed; bottom: 12px; right: 18px; font-size: 56px; opacity: .65;
+  filter: drop-shadow(0 6px 14px rgba(15, 45, 78, 0.16)); user-select: none;
 }}
 @keyframes santa-luot {{
   0% {{ transform: translate3d(-180px, 0, 0) rotate(-3deg); }}
@@ -284,7 +289,7 @@ components.html(
           position: fixed; pointer-events: none; z-index: 9999;
           user-select: none; transform: translate(-50%, -50%) scale(0.75);
           transition: transform 0.85s cubic-bezier(.22,1,.36,1), opacity 0.85s ease-out;
-          opacity: 0.98; filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.75));
+          opacity: 0.98; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
         }}
       `;
       doc.head.appendChild(style);
@@ -304,11 +309,11 @@ components.html(
           el.style.fontSize = "20px";
         }} else if (tick % 3 === 0) {{
           el.textContent = "✦";
-          el.style.color = "#fde047";
+          el.style.color = "#d97706";
           el.style.fontSize = (13 + Math.random() * 6).toFixed(0) + "px";
         }} else {{
           el.textContent = "❄";
-          el.style.color = "#ffffff";
+          el.style.color = "#0284c7";
           el.style.fontSize = (12 + Math.random() * 9).toFixed(0) + "px";
         }}
         el.style.left = e.clientX + "px";
@@ -430,7 +435,6 @@ def trich_text_tu_response(resp) -> str:
 
 
 def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
-    # Giữ tối đa 12 tin gần nhất để tránh vượt ngữ cảnh và giữ đúng trọng tâm sổ tay
     tin_gan_nhat = lich_su_tin_nhan[-12:]
     contents = []
     for tin in tin_gan_nhat:
@@ -439,133 +443,3 @@ def goi_gemini(client, models_thu, system_instruction, lich_su_tin_nhan):
         vai = "user" if tin["vai"] == "user" else "model"
         contents.append(
             types.Content(
-                role=vai,
-                parts=[types.Part.from_text(text=tin["noi_dung"])],
-            )
-        )
-
-    danh_sach_loi = []
-    for ten_model in models_thu:
-        try:
-            resp = client.models.generate_content(
-                model=ten_model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction or None,
-                    temperature=0.3,
-                    max_output_tokens=1200,
-                ),
-            )
-            van_ban = trich_text_tu_response(resp)
-            if van_ban:
-                return van_ban, None
-
-            reason = ""
-            if getattr(resp, "candidates", None):
-                reason = str(getattr(resp.candidates[0], "finish_reason", ""))
-            danh_sach_loi.append(f"{ten_model}: phản hồi rỗng ({reason or 'no text'})")
-        except Exception as loi:
-            msg = f"{ten_model}: {type(loi).__name__}: {loi}"
-            danh_sach_loi.append(msg)
-            print("Gemini API error:", ascii(msg))
-            if "API_KEY_INVALID" in str(loi) or "PERMISSION_DENIED" in str(loi):
-                break
-
-    return None, " | ".join(danh_sach_loi)
-
-
-client = tao_client(KHOA_API)
-HUONG_DAN_GOC, CO_PROMPT, CO_SO_TAY, DA_CAT_SO_TAY = tao_huong_dan()
-ANH_BOT = str(THU_MUC / LOGO) if CO_LOGO else ":material/support_agent:"
-TRICH_MUC = re.compile(r"\s*\((Mục[^()]*)\)\s*$")
-
-
-def bay_gio():
-    return datetime.now(GIO_VN).strftime("%H:%M")
-
-
-def hien_tin(vai, noi_dung, gio):
-    nguon = ""
-    if vai == "assistant" and (m := TRICH_MUC.search(noi_dung)):
-        noi_dung, nguon = noi_dung[:m.start()], f'<span class="nguon">{html.escape(m.group(1))}</span>'
-    with st.chat_message(vai, avatar=ANH_BOT if vai == "assistant" else None):
-        st.markdown(noi_dung)
-    canh = "flex-end" if vai == "user" else "flex-start; padding-left:36px"
-    st.markdown(
-        f'<div class="meta" style="justify-content:{canh}">{nguon}<span>{gio}</span></div>',
-        unsafe_allow_html=True,
-    )
-
-
-if "tin_nhan" not in st.session_state:
-    st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": bay_gio()}]
-    st.session_state.loi_gan_nhat = None
-
-if not CO_SO_TAY:
-    st.warning("Chưa đọc được nội dung `so-tay.md` trong repo. Bot sẽ chỉ dựa vào `prompt.md` nếu có.")
-elif DA_CAT_SO_TAY:
-    st.caption(f"Sổ tay đang được rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu để đảm bảo phản hồi ổn định.")
-
-st.markdown(f'<div class="ngay">{"🎄 Hôm nay · Mùa Giáng sinh 🎄" if noel else "Hôm nay"}</div>', unsafe_allow_html=True)
-for tin in st.session_state.tin_nhan:
-    hien_tin(tin["vai"], tin["noi_dung"], tin["gio"])
-
-if HIEN_LOI_CHI_TIET and st.session_state.loi_gan_nhat:
-    st.error(f"Chi tiết lỗi API: {st.session_state.loi_gan_nhat}")
-
-cau_hoi = None
-if len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
-    with st.container(key="goi-y", horizontal=True):
-        for i, goi_y in enumerate(CAU_HOI_GOI_Y):
-            if st.button(goi_y, key=f"goi-y-{i}"):
-                cau_hoi = goi_y
-
-if len(st.session_state.tin_nhan) >= SO_TIN_TOI_DA:
-    st.info(f"Cuộc trò chuyện đã dài. Bạn bấm **Chat mới** hoặc gọi {HOTLINE} nhé.")
-    st.stop()
-
-cau_hoi = st.chat_input(GOI_Y_O_NHAP, max_chars=500) or cau_hoi
-
-if cau_hoi:
-    gio_hoi = bay_gio()
-    st.session_state.tin_nhan.append({"vai": "user", "noi_dung": cau_hoi, "gio": gio_hoi})
-    hien_tin("user", cau_hoi, gio_hoi)
-
-    if la_lenh_tat_noel(cau_hoi):
-        st.session_state.che_do_noel = False
-        st.session_state.loi_gan_nhat = None
-        tra_loi = "Đã tắt nền và hiệu ứng Noel. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
-    else:
-        if co_chu_de_noel(cau_hoi):
-            st.session_state.che_do_noel = True
-
-        huong_dan_hien_tai = HUONG_DAN_GOC
-        if st.session_state.che_do_noel:
-            huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH MÙA LỄ: Người dùng đang trò chuyện trong chủ đề Giáng sinh/Noel. "
-                "Hãy giữ đúng sự thật và chính sách trong Sổ tay, chỉ thêm lời chúc/không khí Noel ngắn gọn, thân thiện."
-            )
-
-        models_thu = [m for m in [MODEL, *MODEL_DU_PHONG] if m]
-        models_thu = list(dict.fromkeys(models_thu))
-
-        with st.spinner("Đang tra cứu sổ tay & trả lời..."):
-            tra_loi, loi_api = goi_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan)
-
-        if tra_loi is None:
-            st.session_state.loi_gan_nhat = loi_api
-            if loi_api and ("API_KEY_INVALID" in loi_api or "PERMISSION_DENIED" in loi_api):
-                tra_loi = "Khóa API không hợp lệ. Chủ ứng dụng hãy kiểm tra lại GEMINI_API_KEY trong Secrets."
-            else:
-                tra_loi = f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
-        else:
-            st.session_state.loi_gan_nhat = None
-
-    st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
-    st.rerun()
-
-st.markdown(
-    '<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
-    'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật.</div>',
-    unsafe_allow_html=True,
-)
