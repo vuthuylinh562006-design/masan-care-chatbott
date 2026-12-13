@@ -43,7 +43,7 @@ HIEN_LOI_CHI_TIET = True
 MAX_KY_TU_SO_TAY = 250000  # đọc trọn vẹn 100% sổ tay, không cắt bớt
 
 # Cấu hình tự động hỏi thăm và kết thúc chat khi không hoạt động
-PHUT_HOI_TIEP = 10   # Sau 10 phút im lặng -> hỏi khách có cần hỗ trợ tiếp không
+PHUT_HOI_TIEP = 10   # Sau 10 phút im lặng -> hỏi khách có cần hỗ trợ tiếp không (kèm chúc 1 lần)
 PHUT_KET_THUC = 2    # Sau thêm 2 phút không phản hồi -> cảm ơn và tự động kết thúc chat
 # =====================================================================================
 
@@ -618,6 +618,7 @@ def dat_lai_phien_chat():
     st.session_state.loi_gan_nhat = None
     st.session_state.moc_hoat_dong = datetime.now(GIO_VN)
     st.session_state.trang_thai_phien = "dang_chat"  # "dang_chat" | "da_hoi_tiep" | "da_ket_thuc"
+    st.session_state.da_chuc_le_hoi = False
 
 
 with st.container(horizontal=True):
@@ -693,7 +694,7 @@ def tao_huong_dan():
 
     quy_tac_bat_buoc = f"""
 QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
-1. Chỉ trả lời dựa trên SỔ TAY CHÍNH SÁCH KHÁCH HÀNG MASAN CONSUMER bên dưới (Mục 1 đến Mục 11). Đi thẳng vào trọng tâm câu hỏi của khách (2–4 câu, rõ số liệu, điều kiện, ngoại lệ), không lan man.
+1. Chỉ trả lời dựa trên SỔ TAY CHÍNH SÁCH KHÁCH HÀNG MASAN CONSUMER bên dưới (Mục 1 đến Mục 11). Đi thẳng vào trọng tâm câu hỏi của khách (2–4 câu, rõ số liệu, điều kiện, ngoại lệ), không lan man. Không tự thêm lời chúc mùa lễ ở cuối mỗi tin nhắn.
 2. Cuối câu trả lời, luôn ghi mục nguồn trong ngoặc, ví dụ: (Mục 3.1) hoặc (Mục 4.2, 4.6).
 3. Phân biệt rõ chính sách của Masan Consumer với chính sách của nhà bán lẻ (WinMart, Co.opmart, AEON, GO!), sàn TMĐT (Shopee, Lazada, TikTok Shop) và hội viên WinX. Ghi rõ nếu là dữ liệu mô phỏng hoặc tham khảo chưa xác minh độc lập.
 4. Riêng tình huống ĐỔI TRẢ / TRẢ HÀNG / HOÀN HÀNG:
@@ -809,14 +810,27 @@ if "tin_nhan" not in st.session_state:
     dat_lai_phien_chat()
     st.session_state.model_hieu_luc = None
 
-# Kiểm tra thời gian không hoạt động (10 phút hỏi tiếp -> thêm 2 phút tự động cảm ơn & kết thúc)
+# Kiểm tra thời gian không hoạt động: chỉ chúc 1 lần khi hết 10 phút khách không phản hồi
 now_vn = datetime.now(GIO_VN)
 moc_cuoi = st.session_state.get("moc_hoat_dong", now_vn)
 so_giay_im_lang = (now_vn - moc_cuoi).total_seconds()
 
+loi_chuc_10p = (
+    "Chúc bạn một mùa Giáng sinh an lành! 🎄" if la_noel
+    else "Chúc bạn năm mới an khang, thịnh vượng! 🧧" if la_tet
+    else ""
+)
+cau_hoi_ho_tro_tiep_hien_tai = f"{CAU_HOI_HO_TRO_TIEP} {loi_chuc_10p}".strip()
+
 if len(st.session_state.tin_nhan) > 1:
     if st.session_state.trang_thai_phien == "dang_chat" and so_giay_im_lang >= PHUT_HOI_TIEP * 60:
-        st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": CAU_HOI_HO_TRO_TIEP, "gio": bay_gio()})
+        tin_nhac = (
+            cau_hoi_ho_tro_tiep_hien_tai
+            if not st.session_state.get("da_chuc_le_hoi", False)
+            else CAU_HOI_HO_TRO_TIEP
+        )
+        st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tin_nhac, "gio": bay_gio()})
+        st.session_state.da_chuc_le_hoi = True
         st.session_state.trang_thai_phien = "da_hoi_tiep"
         st.session_state.moc_hoat_dong = now_vn
     elif st.session_state.trang_thai_phien == "da_hoi_tiep" and so_giay_im_lang >= PHUT_KET_THUC * 60:
@@ -918,16 +932,6 @@ if cau_hoi:
     else:
         st.session_state.trang_thai_phien = "dang_chat"
         huong_dan_hien_tai = HUONG_DAN_GOC
-        if st.session_state.chu_de == "noel":
-            huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH MÙA LỄ: Giữ nguyên nội dung chính xác theo Sổ tay, "
-                "kết thúc bằng lời chúc một mùa Giáng sinh an lành."
-            )
-        elif st.session_state.chu_de == "tet":
-            huong_dan_hien_tai += (
-                "\n\nNGỮ CẢNH TẾT NGUYÊN ĐÁN: Giữ nguyên nội dung chính xác theo Sổ tay, "
-                "kết thúc bằng lời chúc năm mới an khang, thịnh vượng."
-            )
 
         uu_tien = [st.session_state.model_hieu_luc, MODEL, *MODEL_DU_PHONG]
         models_thu = list(dict.fromkeys([m for m in uu_tien if m]))
@@ -958,13 +962,8 @@ if cau_hoi:
     st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
     st.rerun()
 
-loi_chuc_chan = (
-    "Chúc bạn một mùa Giáng sinh an lành! 🎄" if la_noel
-    else "Chúc bạn năm mới an khang, thịnh vượng! 🧧" if la_tet
-    else ""
-)
 st.markdown(
-    f'<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
-    f'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật. {loi_chuc_chan}</div>',
+    '<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
+    'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật.</div>',
     unsafe_allow_html=True,
 )
