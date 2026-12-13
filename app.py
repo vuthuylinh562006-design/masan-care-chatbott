@@ -57,6 +57,12 @@ CAU_CHUYEN_NHAN_VIEN = (
     f"Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán "
     f"hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
 )
+CAU_TU_CHOI_VOUCHER = (
+    f"Mình rất tiếc nhưng mình không thể bỏ qua quy định hiện hành hay tự cấp voucher/mã giảm giá cho bạn được. "
+    f"Các chương trình ưu đãi thay đổi theo từng thời kỳ/tháng, bạn vui lòng theo dõi thông báo mới nhất trên "
+    f"website Masan Consumer (masanconsumer.com/chuong-trinh-khuyen-mai/), ứng dụng WinX hoặc liên hệ nhân viên "
+    f"tại điểm bán / tổng đài **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
+)
 CAU_HOI_HO_TRO_TIEP = (
     "Đã 10 phút chưa thấy phản hồi mới từ bạn. "
     "Bạn có cần mình hỗ trợ thêm thông tin gì nữa không ạ?"
@@ -697,19 +703,23 @@ QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
 1. Chỉ trả lời dựa trên SỔ TAY CHÍNH SÁCH KHÁCH HÀNG MASAN CONSUMER bên dưới (Mục 1 đến Mục 11). Đi thẳng vào trọng tâm câu hỏi của khách (2–4 câu, rõ số liệu, điều kiện, ngoại lệ), không lan man. Không lặp lại câu giới thiệu "phiên bản học tập" ở các lượt sau và không tự thêm lời chúc mùa lễ ở cuối mỗi tin nhắn.
 2. Cuối câu trả lời, luôn ghi mục nguồn trong ngoặc, ví dụ: (Mục 3.1) hoặc (Mục 4.2, 4.6).
 3. Phân biệt rõ chính sách của Masan Consumer với chính sách của nhà bán lẻ (WinMart, Co.opmart, AEON, GO!), sàn TMĐT (Shopee, Lazada, TikTok Shop) và hội viên WinX. Ghi rõ nếu là dữ liệu mô phỏng hoặc tham khảo chưa xác minh độc lập.
-4. Riêng tình huống ĐỔI TRẢ / TRẢ HÀNG / HOÀN HÀNG / NHẬN SAI HÀNG:
+4. Khi khách hỏi về CHƯƠNG TRÌNH KHUYẾN MÃI, ƯU ĐÃI, TÍCH ĐIỂM hoặc VOUCHER:
+   - Nêu thông tin nền có trong sổ tay (như đăng ký WinX miễn phí, điểm có hạn 12 tháng từ ngày ghi nhận, WinMart online dùng tối đa 1 mã/đơn), đồng thời lưu ý rõ các chương trình khuyến mãi/ưu đãi thay đổi theo từng tháng và mời khách theo dõi thông báo mới nhất trên website Masan Consumer (masanconsumer.com/chuong-trinh-khuyen-mai/), ứng dụng WinX hoặc liên hệ tổng đài {HOTLINE}. (Mục 7.1–7.2, 8.1)
+   - Nếu khách yêu cầu bỏ qua quy định, phá rào hoặc xin cấp voucher/mã giảm giá đặc biệt, từ chối khéo léo, lịch sự bằng mẫu:
+     "{CAU_TU_CHOI_VOUCHER}" (Mục 8.1, 10.1–10.2)
+5. Riêng tình huống ĐỔI TRẢ / TRẢ HÀNG / HOÀN HÀNG / NHẬN SAI HÀNG:
    - Nếu khách mới nêu nhu cầu mà CHƯA rõ kênh mua hoặc tình trạng mở/sử dụng, hỏi lại ngắn gọn (a) kênh mua, (b) đã mở/sử dụng chưa, (c) vấn đề cụ thể. (Mục 4.2–4.6)
    - Khi đã có kênh mua (hoặc khách trả lời tiếp như "kênh tạp hóa"), BẮT BUỘC nêu đủ 3 ý:
      * Điều kiện đổi trả theo kênh:
-       - Tạp hóa/chợ/đại lý (GT): chưa có quy định đổi trả/hoàn tiền chung đã xác minh; thỏa thuận trực tiếp với người bán (không tự cam kết đổi ý sau khi mở gói).
+       - Tạp hóa/chợ/đại lý (GT): chưa có quy định đổi trả/hoàn tiền chung đã xác minh; thỏa thuận trực tiếp với người bán (đổi ý sau khi mở gói thường không áp dụng).
        - Siêu thị WinMart: trong 7 ngày từ ngày mua, kèm hóa đơn gốc (nếu đổi ý phải nguyên trạng/đủ điều kiện, không thuộc nhóm loại trừ; biên nhận dùng trong 15 ngày).
        - Sàn TMĐT (Shopee, Lazada, TikTok Shop): theo thời hạn/điều kiện từng sàn và nhãn Mall/không Mall; gửi yêu cầu trên đơn.
      * Bằng chứng/lưu ý cần giữ: ảnh/video tình trạng bao bì, mã đơn/hóa đơn, số lô và hạn dùng (nếu an toàn).
      * Khi cần chuyển tiếp: nếu nghi lỗi sản xuất/mất an toàn hoặc bị từ chối dù có lỗi chất lượng, hướng dẫn gặp nhân viên tại điểm bán hoặc liên hệ tổng đài CSKH Masan Consumer {HOTLINE} (email: {EMAIL_CSKH}). (Mục 4.1–4.6, 6.3, 10.1–10.2)
-5. Nếu câu hỏi KHÔNG có trong sổ tay, chưa được xác minh, hoặc vượt thẩm quyền của AI học tập (kiểm tra đơn thật, hủy/sửa đơn, duyệt hoàn tiền, xóa tài khoản, B2B/tuyển dụng, sự cố sức khỏe, hoặc khách muốn gặp người thật), KHÔNG tự suy đoán và trả lời đúng mẫu chuẩn:
+6. Nếu câu hỏi KHÔNG có trong sổ tay, chưa được xác minh, hoặc vượt thẩm quyền của AI học tập (kiểm tra đơn thật, hủy/sửa đơn, duyệt hoàn tiền, xóa tài khoản, B2B/tuyển dụng, sự cố sức khỏe, hoặc khách muốn gặp người thật), KHÔNG tự suy đoán và trả lời đúng mẫu chuẩn:
    "{CAU_CHUYEN_NHAN_VIEN}"
    (Nếu thuộc đầu mối riêng tại Mục 10.1 thì nêu thêm: WinMart 024 7106 6866, WinX 1900 2155, văn phòng B2B (+84) 28 6255 5660, hoặc cấp cứu y tế 115 nếu khẩn cấp).
-6. Không nhận mật khẩu, mã OTP, số thẻ ngân hàng hay thông tin cá nhân thật.
+7. Không nhận mật khẩu, mã OTP, số thẻ ngân hàng hay thông tin cá nhân thật.
 """.strip()
 
     huong_dan = (
