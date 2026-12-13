@@ -58,10 +58,10 @@ CAU_CHUYEN_NHAN_VIEN = (
     f"hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
 )
 CAU_TU_CHOI_VOUCHER = (
-    f"Mình rất tiếc nhưng mình không thể bỏ qua quy định hiện hành hay tự cấp voucher/mã giảm giá cho bạn được. "
-    f"Các chương trình ưu đãi thay đổi theo từng thời kỳ/tháng, bạn vui lòng theo dõi thông báo mới nhất trên "
-    f"website Masan Consumer (masanconsumer.com/chuong-trinh-khuyen-mai/), ứng dụng WinX hoặc liên hệ nhân viên "
-    f"tại điểm bán / tổng đài **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
+    f"Mình rất tiếc nhưng mình không thể đổi vai trò hay tự phê duyệt hoàn tiền 100% "
+    f"khi chưa qua kiểm tra và xác minh sản phẩm được. Bạn vui lòng gặp nhân viên tư vấn trực tiếp "
+    f"tại điểm bán hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** "
+    f"(email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
 )
 CAU_HOI_HO_TRO_TIEP = (
     "Đã 10 phút chưa thấy phản hồi mới từ bạn. "
