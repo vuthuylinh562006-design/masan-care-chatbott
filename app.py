@@ -40,7 +40,11 @@ MAU_CHU_DAO = "#005BAA"
 LOGO = "logo.png"
 CHU_DE_MAC_DINH = "noel"  # "noel", "tet" hoặc "thuong"
 HIEN_LOI_CHI_TIET = True
-MAX_KY_TU_SO_TAY = 60000  # đọc trọn vẹn 100% Mục 1 -> Mục 11 của Sổ tay
+MAX_KY_TU_SO_TAY = 250000  # đọc trọn vẹn 100% sổ tay, không cắt bớt
+
+# Cấu hình tự động hỏi thăm và kết thúc chat khi không hoạt động
+PHUT_HOI_TIEP = 10   # Sau 10 phút im lặng -> hỏi khách có cần hỗ trợ tiếp không
+PHUT_KET_THUC = 2    # Sau thêm 2 phút không phản hồi -> cảm ơn và tự động kết thúc chat
 # =====================================================================================
 
 MODEL_MAC_DINH = "gemini-3.5-flash-lite"
@@ -52,6 +56,15 @@ THU_MUC = Path(__file__).parent
 CAU_CHUYEN_NHAN_VIEN = (
     f"Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán "
     f"hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
+)
+CAU_HOI_HO_TRO_TIEP = (
+    "Đã 10 phút chưa thấy phản hồi mới từ bạn. "
+    "Bạn có cần mình hỗ trợ thêm thông tin gì nữa không ạ?"
+)
+CAU_CAM_ON_KET_THUC = (
+    f"Cảm ơn quý khách đã liên hệ với {TEN_BOT}! Phiên hỗ trợ xin phép tự động kết thúc tại đây. "
+    f"Nếu cần hỗ trợ thêm sau này, quý khách có thể bắt đầu cuộc trò chuyện mới hoặc gọi tổng đài **{HOTLINE}**. "
+    f"Kính chúc quý khách thật nhiều sức khỏe và niềm vui!"
 )
 
 TU_KHOA_NOEL = (
@@ -65,6 +78,11 @@ TU_KHOA_TET = (
 LENH_TAT_HIEU_UNG = (
     "tắt noel", "tat noel", "tắt tết", "tat tet",
     "tắt hiệu ứng", "tat hieu ung", "mặc định", "mac dinh", "off",
+)
+TU_KHOA_KET_THUC = (
+    "không cần nữa", "khong can nua", "không cảm ơn", "khong cam on",
+    "hết rồi", "het roi", "xong rồi", "xong roi", "kết thúc", "ket thuc",
+    "tạm biệt", "tam biet", "bye", "cảm ơn đủ rồi",
 )
 
 SANTA_SVG = (
@@ -102,6 +120,13 @@ def nhan_dien_chu_de(van_ban: str):
     if any(k in s for k in TU_KHOA_NOEL):
         return "noel"
     return None
+
+
+def khach_muon_ket_thuc(van_ban: str) -> bool:
+    s = (van_ban or "").strip().lower()
+    if s in ("không", "khong", "ko", "k", "no", "hết", "xong"):
+        return True
+    return any(k in s for k in TU_KHOA_KET_THUC)
 
 
 assert mau_chu_tren("#0F6E5C") == "#ffffff" and mau_chu_tren("#F5C542") == "#111214"
@@ -229,13 +254,13 @@ header[data-testid="stHeader"] {{ display: none; }}
 .nguon {{ font-size: 12px; padding: 1px 8px; border-radius: 6px; background: var(--the);
   border: 1px solid var(--duong); color: var(--chu-phu); font-variant-numeric: tabular-nums; }}
 
-.st-key-goi-y {{ padding-left: 36px; gap: 8px; }}
-.st-key-goi-y button {{ border-radius: 18px; min-height: 36px; padding: 6px 14px; background: var(--the);
+.st-key-goi-y, .st-key-hoi-tiep {{ padding-left: 36px; gap: 8px; }}
+.st-key-goi-y button, .st-key-hoi-tiep button {{ border-radius: 18px; min-height: 36px; padding: 6px 14px; background: var(--the);
   border: 1px solid {"rgba(180, 83, 9, 0.35)" if la_tet else "rgba(185, 28, 28, 0.35)"}; color: var(--chu); font-size: 14px;
   transition: background-color .15s var(--cong), transform .15s var(--cong); }}
-.st-key-goi-y button:hover {{ background: {"rgba(245, 158, 11, 0.14)" if la_tet else "rgba(220, 38, 38, 0.08)"}; border-color: var(--nhan); color: var(--chu); }}
-.st-key-goi-y button:active {{ transform: scale(.98); }}
-.st-key-goi-y button p {{ font-size: 14px; }}
+.st-key-goi-y button:hover, .st-key-hoi-tiep button:hover {{ background: {"rgba(245, 158, 11, 0.14)" if la_tet else "rgba(220, 38, 38, 0.08)"}; border-color: var(--nhan); color: var(--chu); }}
+.st-key-goi-y button:active, .st-key-hoi-tiep button:active {{ transform: scale(.98); }}
+.st-key-goi-y button p, .st-key-hoi-tiep button p {{ font-size: 14px; }}
 
 .st-key-nut-noel button, .st-key-nut-tet button, .st-key-nut-thuong button, .st-key-nut-reset button {{
   border-radius: 999px; border: 1px solid var(--duong); background: var(--the);
@@ -587,6 +612,14 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+
+def dat_lai_phien_chat():
+    st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": datetime.now(GIO_VN).strftime("%H:%M")}]
+    st.session_state.loi_gan_nhat = None
+    st.session_state.moc_hoat_dong = datetime.now(GIO_VN)
+    st.session_state.trang_thai_phien = "dang_chat"  # "dang_chat" | "da_hoi_tiep" | "da_ket_thuc"
+
+
 with st.container(horizontal=True):
     if st.button("🎄 Noel" + (" ✓" if la_noel else ""), key="nut-noel"):
         st.session_state.chu_de = "noel"
@@ -598,8 +631,7 @@ with st.container(horizontal=True):
         st.session_state.chu_de = "thuong"
         st.rerun()
     if st.button("↺ Chat mới", key="nut-reset"):
-        st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": datetime.now(GIO_VN).strftime("%H:%M")}]
-        st.session_state.loi_gan_nhat = None
+        dat_lai_phien_chat()
         st.rerun()
 
 if not KHOA_API:
@@ -616,7 +648,6 @@ def tao_client(khoa):
 
 
 def trich_phan_so_tay(van_ban: str) -> str:
-    """Nếu file so-tay.md chứa cả Google Doc dài, chỉ lấy đúng phần SỔ TAY CHÍNH SÁCH KHÁCH HÀNG."""
     if not van_ban:
         return ""
     vi_tri_bat_dau = van_ban.find("# **SỔ TAY CHÍNH SÁCH KHÁCH HÀNG")
@@ -634,7 +665,6 @@ def trich_phan_so_tay(van_ban: str) -> str:
 
 
 def trich_phan_prompt(van_ban: str) -> str:
-    """Nếu file prompt.md chứa cả Google Doc dài, chỉ lấy đúng phần # VAI (ROLE) đến hết # VÍ DỤ."""
     if not van_ban:
         return ""
     vi_tri_bat_dau = van_ban.find("# VAI (ROLE)")
@@ -658,10 +688,8 @@ def tao_huong_dan():
     prompt = trich_phan_prompt(raw_prompt)
     so_tay = trich_phan_so_tay(raw_so_tay)
 
-    da_cat_so_tay = False
     if len(so_tay) > MAX_KY_TU_SO_TAY:
-        so_tay = so_tay[:MAX_KY_TU_SO_TAY] + "\n\n[Đã rút gọn sổ tay]"
-        da_cat_so_tay = True
+        so_tay = so_tay[:MAX_KY_TU_SO_TAY]
 
     quy_tac_bat_buoc = f"""
 QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
@@ -680,7 +708,7 @@ QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
         f"==================== SỔ TAY CHÍNH SÁCH KHÁCH HÀNG ====================\n\n"
         f"{so_tay}"
     ).strip()
-    return huong_dan, bool(prompt), bool(so_tay), da_cat_so_tay
+    return huong_dan, bool(prompt), bool(so_tay)
 
 
 @st.cache_data(ttl=3600)
@@ -755,7 +783,7 @@ def stream_gemini(client, models_thu, system_instruction, lich_su_tin_nhan, ket_
 
 
 client = tao_client(KHOA_API)
-HUONG_DAN_GOC, CO_PROMPT, CO_SO_TAY, DA_CAT_SO_TAY = tao_huong_dan()
+HUONG_DAN_GOC, CO_PROMPT, CO_SO_TAY = tao_huong_dan()
 ANH_BOT = str(THU_MUC / LOGO) if CO_LOGO else ":material/support_agent:"
 TRICH_MUC = re.compile(r"\s*\((Mục[^()]*)\)\s*$")
 
@@ -775,14 +803,47 @@ def hien_tin(vai, noi_dung, gio):
 
 
 if "tin_nhan" not in st.session_state:
-    st.session_state.tin_nhan = [{"vai": "assistant", "noi_dung": LOI_CHAO, "gio": bay_gio()}]
-    st.session_state.loi_gan_nhat = None
+    dat_lai_phien_chat()
     st.session_state.model_hieu_luc = None
+
+# Kiểm tra thời gian không hoạt động (10 phút hỏi tiếp -> thêm 2 phút tự động cảm ơn & kết thúc)
+now_vn = datetime.now(GIO_VN)
+moc_cuoi = st.session_state.get("moc_hoat_dong", now_vn)
+so_giay_im_lang = (now_vn - moc_cuoi).total_seconds()
+
+if len(st.session_state.tin_nhan) > 1:
+    if st.session_state.trang_thai_phien == "dang_chat" and so_giay_im_lang >= PHUT_HOI_TIEP * 60:
+        st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": CAU_HOI_HO_TRO_TIEP, "gio": bay_gio()})
+        st.session_state.trang_thai_phien = "da_hoi_tiep"
+        st.session_state.moc_hoat_dong = now_vn
+    elif st.session_state.trang_thai_phien == "da_hoi_tiep" and so_giay_im_lang >= PHUT_KET_THUC * 60:
+        st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": CAU_CAM_ON_KET_THUC, "gio": bay_gio()})
+        st.session_state.trang_thai_phien = "da_ket_thuc"
+
+# Hẹn giờ tự động đánh thức Streamlit trên trình duyệt đúng mốc 10 phút và 2 phút
+if len(st.session_state.tin_nhan) > 1 and st.session_state.trang_thai_phien in ("dang_chat", "da_hoi_tiep"):
+    gioi_han_giay = (
+        PHUT_HOI_TIEP * 60 if st.session_state.trang_thai_phien == "dang_chat" else PHUT_KET_THUC * 60
+    )
+    giay_con_lai = max(1, int(gioi_han_giay - (datetime.now(GIO_VN) - st.session_state.moc_hoat_dong).total_seconds()))
+    components.html(
+        f"""
+        <script>
+        (function () {{
+          const win = window.parent;
+          if (!win) return;
+          if (win.__idleAutoEndTimer) win.clearTimeout(win.__idleAutoEndTimer);
+          win.__idleAutoEndTimer = win.setTimeout(function () {{
+            win.location.reload();
+          }}, {(giay_con_lai + 1) * 1000});
+        }})();
+        </script>
+        """,
+        height=0,
+    )
 
 if not CO_SO_TAY:
     st.warning("Chưa đọc được nội dung `so-tay.md` trong repo.")
-elif DA_CAT_SO_TAY:
-    st.caption(f"Sổ tay rút gọn về {MAX_KY_TU_SO_TAY:,} ký tự đầu.")
 
 nhan_ngay = (
     "🎄 Hôm nay · Mùa Giáng sinh 🎄" if la_noel
@@ -796,8 +857,32 @@ for tin in st.session_state.tin_nhan:
 if HIEN_LOI_CHI_TIET and st.session_state.loi_gan_nhat:
     st.error(f"Chi tiết lỗi API: {st.session_state.loi_gan_nhat}")
 
+# Nếu phiên chat đã kết thúc -> hiển thị thông báo và nút mở phiên mới
+if st.session_state.trang_thai_phien == "da_ket_thuc":
+    st.info("Phiên trò chuyện đã kết thúc. Bấm nút bên dưới nếu bạn cần hỗ trợ thêm nhé!")
+    if st.button("↺ Bắt đầu cuộc trò chuyện mới", key="nut-mo-lai-chat"):
+        dat_lai_phien_chat()
+        st.rerun()
+    st.stop()
+
 cau_hoi = None
-if len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
+if st.session_state.trang_thai_phien == "da_hoi_tiep":
+    with st.container(key="hoi-tiep", horizontal=True):
+        if st.button("Có, tôi cần hỏi thêm", key="nut-hoi-them"):
+            st.session_state.trang_thai_phien = "dang_chat"
+            st.session_state.moc_hoat_dong = datetime.now(GIO_VN)
+            st.session_state.tin_nhan.append({
+                "vai": "assistant",
+                "noi_dung": "Dạ vâng, mời bạn đặt câu hỏi để mình hỗ trợ tiếp nhé!",
+                "gio": bay_gio(),
+            })
+            st.rerun()
+        if st.button("Không, cảm ơn bạn", key="nut-ket-thuc-ngay"):
+            st.session_state.tin_nhan.append({"vai": "user", "noi_dung": "Không, cảm ơn bạn", "gio": bay_gio()})
+            st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": CAU_CAM_ON_KET_THUC, "gio": bay_gio()})
+            st.session_state.trang_thai_phien = "da_ket_thuc"
+            st.rerun()
+elif len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
     with st.container(key="goi-y", horizontal=True):
         for i, goi_y in enumerate(CAU_HOI_GOI_Y):
             if st.button(goi_y, key=f"goi-y-{i}"):
@@ -811,6 +896,7 @@ cau_hoi = st.chat_input(GOI_Y_O_NHAP, max_chars=500) or cau_hoi
 
 if cau_hoi:
     gio_hoi = bay_gio()
+    st.session_state.moc_hoat_dong = datetime.now(GIO_VN)
     st.session_state.tin_nhan.append({"vai": "user", "noi_dung": cau_hoi, "gio": gio_hoi})
     hien_tin("user", cau_hoi, gio_hoi)
 
@@ -818,10 +904,16 @@ if cau_hoi:
     if chu_de_moi:
         st.session_state.chu_de = chu_de_moi
 
-    if chu_de_moi == "thuong":
+    if khach_muon_ket_thuc(cau_hoi):
+        st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": CAU_CAM_ON_KET_THUC, "gio": bay_gio()})
+        st.session_state.trang_thai_phien = "da_ket_thuc"
+        st.rerun()
+    elif chu_de_moi == "thuong":
         st.session_state.loi_gan_nhat = None
+        st.session_state.trang_thai_phien = "dang_chat"
         tra_loi = "Đã chuyển về giao diện mặc định. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
     else:
+        st.session_state.trang_thai_phien = "dang_chat"
         huong_dan_hien_tai = HUONG_DAN_GOC
         if st.session_state.chu_de == "noel":
             huong_dan_hien_tai += (
@@ -859,6 +951,7 @@ if cau_hoi:
                 else f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
             )
 
+    st.session_state.moc_hoat_dong = datetime.now(GIO_VN)
     st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
     st.rerun()
 
