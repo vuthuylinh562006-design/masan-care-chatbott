@@ -28,8 +28,8 @@ LOI_CHAO = (
 
 CAU_HOI_GOI_Y = [
     "Masan Consumer có những sản phẩm nào?",
+    "Tôi muốn được trả hàng",
     "Sản phẩm mở ra có mùi lạ thì xử lý thế nào?",
-    "Hàng bị rách bao bì, rò rỉ thì hoàn hàng ra sao?",
     "Mua ở WinMart bị lỗi thì đổi trả trong bao lâu?",
     "Đơn online bị lỗi thì bao lâu được hoàn tiền?",
 ]
@@ -696,10 +696,13 @@ QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
 1. Chỉ trả lời dựa trên SỔ TAY CHÍNH SÁCH KHÁCH HÀNG MASAN CONSUMER bên dưới (Mục 1 đến Mục 11). Đi thẳng vào trọng tâm câu hỏi của khách (2–4 câu, rõ số liệu, điều kiện, ngoại lệ), không lan man.
 2. Cuối câu trả lời, luôn ghi mục nguồn trong ngoặc, ví dụ: (Mục 3.1) hoặc (Mục 4.2, 4.6).
 3. Phân biệt rõ chính sách của Masan Consumer với chính sách của nhà bán lẻ (WinMart, Co.opmart, AEON, GO!), sàn TMĐT (Shopee, Lazada, TikTok Shop) và hội viên WinX. Ghi rõ nếu là dữ liệu mô phỏng hoặc tham khảo chưa xác minh độc lập.
-4. Nếu câu hỏi KHÔNG có trong sổ tay, chưa được xác minh, hoặc vượt thẩm quyền của AI học tập (kiểm tra đơn thật, hủy/sửa đơn, duyệt hoàn tiền, xóa tài khoản, B2B/tuyển dụng, sự cố sức khỏe, hoặc khách muốn gặp người thật), KHÔNG tự suy đoán và trả lời đúng mẫu chuẩn:
+4. Riêng tình huống ĐỔI TRẢ / TRẢ HÀNG / HOÀN HÀNG:
+   - Nếu khách mới nêu nhu cầu trả hàng/đổi trả mà CHƯA nói rõ tình trạng, KHÔNG chuyển tổng đài ngay ở lượt đầu. Hãy hỏi lại ngắn gọn: (a) sản phẩm đã mở/sử dụng chưa, (b) đang gặp vấn đề gì (mùi lạ, rò rỉ, rách bao bì, sai hàng hay đổi ý), và (c) mua ở kênh nào (WinMart, tạp hóa hay sàn TMĐT). (Mục 4.2–4.6)
+   - Chỉ sau khi khách đã trả lời tình trạng (hoặc khi khách yêu cầu gặp người thật / có sự cố sức khỏe khẩn cấp) mới hướng dẫn điều kiện theo kênh tương ứng và chuyển tiếp nhân viên tư vấn trực tiếp tại điểm bán hoặc tổng đài CSKH Masan Consumer {HOTLINE} (email: {EMAIL_CSKH}). (Mục 4.1, 6.3, 10.1–10.2)
+5. Nếu câu hỏi KHÔNG có trong sổ tay, chưa được xác minh, hoặc vượt thẩm quyền của AI học tập (kiểm tra đơn thật, hủy/sửa đơn, duyệt hoàn tiền, xóa tài khoản, B2B/tuyển dụng, sự cố sức khỏe, hoặc khách muốn gặp người thật), KHÔNG tự suy đoán và trả lời đúng mẫu chuẩn:
    "{CAU_CHUYEN_NHAN_VIEN}"
    (Nếu thuộc đầu mối riêng tại Mục 10.1 thì nêu thêm: WinMart 024 7106 6866, WinX 1900 2155, văn phòng B2B (+84) 28 6255 5660, hoặc cấp cứu y tế 115 nếu khẩn cấp).
-5. Không nhận mật khẩu, mã OTP, số thẻ ngân hàng hay thông tin cá nhân thật.
+6. Không nhận mật khẩu, mã OTP, số thẻ ngân hàng hay thông tin cá nhân thật.
 """.strip()
 
     huong_dan = (
