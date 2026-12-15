@@ -6,7 +6,7 @@
 | :---- | :---- |
 | Phiên bản | 2.0 |
 | Ngày hiệu lực mô phỏng | 11/12/2026 |
-| Phạm vi | Hỏi đáp bằng tiếng Việt cho người tiêu dùng sản phẩm hiện có của Masan Consumer tại Việt Nam |
+| Phạm vi | Hỏi đáp bằng tiếng Việt cho người tiêu dùng các sản phẩm hiện có của Masan Consumer tại Việt Nam, đồng thời hỗ trợ giới thiệu, cung cấp thông tin sản phẩm và hướng dẫn kênh mua hàng dự kiến đối với Vietsnack – sản phẩm mới thuộc dự án kinh doanh mô phỏng của nhóm. |
 | Người phụ trách | Thành Viên Nhóm 6 |
 | Chu kỳ rà soát | 6 tháng/lần hoặc ngay khi nguồn, sản phẩm hay chính sách thay đổi |
 | Trạng thái | Bản học tập; không phải sổ tay nội bộ được doanh nghiệp phê duyệt |
@@ -16,6 +16,7 @@
 * **\[CHÍNH THỨC\]** Công ty Cổ phần Hàng tiêu dùng Masan kinh doanh hàng tiêu dùng nhanh. Website: https\://masanconsumer.com/. Nguồn giới thiệu doanh nghiệp: https\://masanconsumer.com/ve-masan-consumer/gioi-thieu-chung/; mạng lưới phân phối: https\://masanconsumer.com/ve-masan-consumer/mang-luoi-phan-phoi-nha-may-va-rd/.  
 * **\[CHÍNH THỨC – NHÀ BÁN/ĐỐI TÁC\]** Quy định công khai của WinMart, sàn TMĐT hoặc The WinX chỉ áp dụng trong phạm vi đơn vị/chương trình tương ứng, không phải chính sách chung của Masan Consumer.  
 * **\[MÔ PHỎNG\]** Quy trình hướng dẫn, mục tiêu, dữ liệu điểm bán và giới hạn chatbot do nhóm thiết kế; không phải chính sách của doanh nghiệp.  
+* **\[MÔ PHỎNG\]** Thông tin về sản phẩm Vietsnack – Combo snack hương vị ba miền, bao gồm đặc điểm sản phẩm, quy cách đóng gói, khối lượng, giá bán và kênh phân phối dự kiến do nhóm xây dựng trong khuôn khổ dự án giữa kỳ. Các thông tin này không phải thông tin thương mại chính thức do Masan Consumer công bố.  
 * **\[CHƯA XÁC MINH\]** Nội dung chưa được nguồn công khai xác nhận hoặc chưa thu thập được đầy đủ. Không biến dữ liệu thiếu thành khẳng định rằng doanh nghiệp không có chính sách.  
 * **\[THAM KHẢO – NHÓM CUNG CẤP\]** Dữ liệu có nguồn thứ cấp hoặc chưa đối chiếu đủ; không sử dụng để khẳng định giá, quyền lợi, thời hạn hoặc thông số an toàn như chính sách chính thức.  
 * Ngày rà soát nguồn: 11/12/2026. Thông tin công khai chỉ phản ánh nội dung đã thu thập tại thời điểm rà soát; không bảo đảm giá, tồn kho hoặc thể lệ còn hiệu lực. Căn cứ cấu trúc: Quy trình xây dựng chatbot, bước 3, tr. 8–10; StrideFit – Sổ tay chính sách khách hàng v2.1. Không sao chép điều kiện đổi trả, phí ship hay hội viên StrideFit sang Masan.
@@ -431,6 +432,70 @@ Nguồn tham chiếu nhóm cung cấp: https\://winmart.vn/products/kokomi-mi-to
 | Hết hàng cần đổi | Hỏi nhà bán về SKU tương đương hoặc phương án theo chính sách | Không tự thay hàng/hoàn tiền |
 | Dị ứng/nhu cầu dinh dưỡng | Kiểm tra nhãn đúng SKU theo 6.1 | Thành phần từng biến thể khác nhau |
 
+**5.4. Sản phẩm mới đề xuất – Vietsnack**
+
+#### **a. Giới thiệu sản phẩm**
+
+**\[MÔ PHỎNG – VIETSNACK\]**
+
+Vietsnack – Combo snack hương vị ba miền là sản phẩm thực phẩm ăn vặt được nhóm đề xuất trong quyết định mở rộng danh mục sản phẩm của Masan Consumer.
+
+Sản phẩm được xây dựng dựa trên ý tưởng kết hợp trải nghiệm ăn vặt với những hương vị lấy cảm hứng từ văn hóa ẩm thực ba miền Bắc-Bún chả quạt, Trung-Mì quảng và Nam-Cơm tấm sườn bì chả của Việt Nam. Vietsnack được kinh doanh theo hình thức combo, tạo điều kiện để người tiêu dùng trải nghiệm nhiều hương vị trong cùng một lần mua.
+
+#### **b. Thông tin sản phẩm**
+
+| Tiêu chí | Nội dung |
+| ----- | ----- |
+| Tên sản phẩm | Vietsnack |
+| Ngành hàng đề xuất | Thực phẩm ăn vặt (Snack) |
+| Dòng sản phẩm | Combo snack hương vị ba miền |
+| Đặc điểm | Kết hợp trải nghiệm hương vị ba miền Bắc, Trung và Nam |
+| Quy cách đóng gói | 3 gói/combo |
+| Khối lượng mỗi gói | 90 g |
+| Tổng khối lượng tịnh | 270 g/combo |
+| Giá bán lẻ đề xuất | 59.000 VNĐ/combo |
+| Hình thức bán | Theo combo |
+| Thị trường mục tiêu | Việt Nam |
+| Trạng thái | Sản phẩm đề xuất trong dự án kinh doanh mô phỏng |
+
+#### **c. Kênh phân phối dự kiến**
+
+Vietsnack được định hướng phân phối thông qua các kênh bán hàng tương tự mạng lưới phân phối sản phẩm hiện có của Masan Consumer tại Việt Nam.
+
+| Kênh phân phối | Hệ thống/điểm bán dự kiến |
+| ----- | ----- |
+| Kênh bán lẻ truyền thống (GT) | Cửa hàng tạp hóa, đại lý và điểm bán lẻ hàng tiêu dùng |
+| Kênh bán lẻ hiện đại (MT) | WinMart, WinMart+, Bách Hóa Xanh, Co.opmart và các chuỗi cửa hàng tiện lợi như Circle K |
+| Kênh thương mại điện tử | Shopee, Lazada và TikTok Shop |
+
+Trong giai đoạn giới thiệu sản phẩm, ưu tiên các hệ thống bán lẻ hiện đại và nền tảng thương mại điện tử nhằm hỗ trợ hoạt động truyền thông, tiếp cận khách hàng và giới thiệu combo sản phẩm. Kênh bán lẻ truyền thống được định hướng sử dụng để mở rộng độ phủ thị trường.
+
+#### **d. Quy định về giá bán và hỗ trợ mua hàng**
+
+* Giá bán lẻ đề xuất của Vietsnack là 59.000 VNĐ/combo gồm 3 gói, mỗi gói có khối lượng 90 g.  
+* Giá bán trên chưa bao gồm phí vận chuyển nếu phát sinh.  
+* Chưa có chính sách bán lẻ từng gói được xác định trong dự án.  
+* Chưa có chương trình khuyến mãi hoặc ưu đãi hội viên riêng được xác định cho Vietsnack.  
+* Chatbot được phép giới thiệu các kênh phân phối dự kiến nhưng không xác nhận sản phẩm đang có hàng tại một điểm bán cụ thể.  
+* Chính sách thanh toán, giao hàng, đổi trả và hoàn tiền được xác định theo nhà bán lẻ hoặc nền tảng mua hàng tương ứng khi sản phẩm được triển khai và đủ điều kiện áp dụng.  
+* Không tự động áp dụng các chương trình khuyến mãi, quyền lợi hội viên hoặc chính sách ngoại lệ khi chưa có căn cứ.
+
+#### **e. Nguyên tắc trả lời của chatbot**
+
+* Cung cấp chính xác thông tin sản phẩm, quy cách, khối lượng và giá bán theo hồ sơ Vietsnack.  
+* Phân biệt thông tin sản phẩm mô phỏng với thông tin thương mại chính thức của Masan Consumer.  
+* Không tự tạo thông tin về giá bán từng gói, tồn kho, điểm bán cụ thể hoặc ưu đãi chưa được xác định.  
+* Không khẳng định sản phẩm đã được Masan Consumer chính thức sản xuất hoặc phân phối.  
+* Đối với câu hỏi về thông tin chưa có trong sổ tay, chatbot cần thông báo rõ giới hạn dữ liệu, không suy đoán.  
+* Không hướng dẫn khách hàng đặt mua sản phẩm mô phỏng thông qua đường dẫn hoặc gian hàng chưa được xác nhận.
+
+#### **f. Nguồn thông tin**
+
+* Hồ sơ sản phẩm Vietsnack và quyết định kinh doanh do nhóm xây dựng.  
+* Nội dung hình ảnh, video và thông điệp truyền thông thuộc Luồng C.  
+* Báo cáo thường niên Masan Consumer 2025 – Mạng lưới phân phối và các kênh bán hàng.  
+* Các thông tin Vietsnack phải được người phụ trách sổ tay rà soát trước khi cập nhật vào cơ sở kiến thức của chatbot.
+
 # **6\. Chất lượng, an toàn và bảo quản**
 
 ## **6.1. Thành phần và thông tin sản phẩm**
@@ -671,6 +736,16 @@ Mẫu câu chuyển tiếp chuẩn: "Nội dung này tôi chưa thể xử lý. 
 | 18 | Tôi muốn kiểm tra đơn hàng thật, xóa tài khoản WinX hoặc hỏi về thịt mát MEATDeli thì sao? | Nội dung này tôi chưa thể xử lý trực tiếp trên AI học tập. Bạn vui lòng gặp nhân viên tư vấn hoặc liên hệ tổng đài WinMart 024 7106 6866, WinX 1900 2155 hoặc Masan Consumer 1800 6068\. | 4.5, 9.3, 10.2 |
 | 19 | Tôi muốn hợp tác mở đại lý B2B, ứng tuyển việc làm hoặc hỏi thông tin ngoài sổ tay thì liên hệ ai? | Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán hoặc liên hệ tổng đài Masan Consumer 1800 6068 / văn phòng (+84) 28 6255 5660 để được hỗ trợ nhé\! | 10.1–10.2 |
 | 20 | Tôi không muốn chat với AI nữa, cho tôi gặp nhân viên tư vấn trực tiếp ngay\! | Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán hoặc liên hệ tổng đài CSKH Masan Consumer 1800 6068 (email: mch-hotline@msc.masangroup.com) để được hỗ trợ nhé\! | 10.1–10.2 |
+| 21 | Vietsnack là sản phẩm gì? | Vietsnack là combo snack hương vị ba miền Việt Nam, thuộc dự án kinh doanh mô phỏng. | 5.4 |
+| 22 | Vietsnack có gì đặc biệt? | Sản phẩm kết hợp trải nghiệm ăn vặt với hương vị lấy cảm hứng từ ẩm thực ba miền Bắc, Trung và Nam. | 5.4 |
+| 23 | Vietsnack giá bao nhiêu? | Giá bán lẻ đề xuất là 59.000 đồng/combo. | 5.4 |
+| 24 | Một combo Vietsnack có bao nhiêu gói? | Một combo gồm 3 gói snack. | 5.4 |
+| 25 | Mỗi gói Vietsnack nặng bao nhiêu? | Mỗi gói có khối lượng 90 g. | 5.4 |
+| 26 | Tổng khối lượng một combo là bao nhiêu? | Tổng khối lượng tịnh là 270 g/combo. | 5.4 |
+| 27 | Có thể mua lẻ từng gói không? | Hiện dự án chưa xác định chính sách bán lẻ từng gói. | 5.4 |
+| 28 | Có thể mua Vietsnack ở đâu? | Kênh phân phối dự kiến gồm siêu thị, cửa hàng tiện lợi, tạp hóa và các sàn thương mại điện tử. | 5.4 |
+| 29 | Vietsnack có chương trình giảm giá không? | Hiện chưa có thông tin xác nhận về chương trình khuyến mãi riêng của Vietsnack. |  |
+| 30 | Vietsnack đã có hàng tại WinMart chưa? | WinMart là kênh phân phối dự kiến. Mình chưa có dữ liệu xác nhận sản phẩm đang được bán tại đây. |  |
 
 # 
 
