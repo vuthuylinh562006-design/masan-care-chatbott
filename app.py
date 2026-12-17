@@ -68,7 +68,7 @@ CAU_XAC_NHAN_TIEP_NHAN = (
     f"tổng đài **{HOTLINE}** hoặc gửi email tới {EMAIL_CSKH} nhé! (Mục 6.3, 10.1–10.2)"
 )
 
-# Chính sách hỗ trợ giao hàng muộn (voucher hoặc vòng quay may mắn)
+# Chính sách hỗ trợ giao hàng muộn: yêu cầu mã đơn trước -> kiểm tra xong mới nhả voucher hoặc vòng quay
 LINK_VONG_QUAY = "https://fascinating-llama-fb5a7e.netlify.app"
 NHUNG_IFRAME_VONG_QUAY = False  # Đổi thành True nếu muốn nhúng trực tiếp trang Netlify bên dưới khung chat
 PHAN_THUONG_VONG_QUAY = [
@@ -79,14 +79,22 @@ PHAN_THUONG_VONG_QUAY = [
     {"ten": "Voucher giảm 30.000đ đơn từ 200.000đ", "ma_prefix": "MSN30K", "trong_so": 10},
 ]
 
-CHINH_SACH_GIAO_MUON = (
-    f"Mình rất tiếc vì đơn hàng của bạn bị giao muộn hơn dự kiến! "
-    f"Để hỗ trợ thêm (chính sách mô phỏng cho dự án), bạn có thể chọn nhận **Voucher ưu đãi giao muộn** "
-    f"hoặc quay **Vòng quay may mắn** tại đường dẫn dưới đây:\n"
-    f"👉 Link vòng quay may mắn: {LINK_VONG_QUAY}\n"
-    f"Sau khi quay xong, bạn gửi lại **mã voucher hoặc kết quả vòng quay** vào khung chat này nhé — "
-    f"mình sẽ lưu lại và xác nhận áp dụng cho lần mua sau của bạn. (Mục 3.5, 8.1)"
+CAU_YEU_CAU_MA_DON_GIAO_MUON = (
+    "Mình rất tiếc vì đơn hàng của bạn bị giao muộn hơn dự kiến! "
+    "Để hệ thống kiểm tra tình trạng giao trễ, bạn vui lòng cung cấp **mã đơn hàng** giúp mình nhé. "
+    "Sau khi kiểm tra hợp lệ, mình sẽ mở ưu đãi **Voucher** hoặc **Vòng quay may mắn** cho bạn. (Mục 3.5, 8.1)"
 )
+
+
+def tao_noi_dung_nha_uu_dai_giao_muon(ma_don: str) -> str:
+    return (
+        f"Hệ thống đã kiểm tra mã đơn **{html.escape(ma_don)}** và ghi nhận đơn giao muộn. "
+        f"Mình gửi bạn ưu đãi hỗ trợ giao muộn (mô phỏng): bạn có thể chọn nhận **Voucher ưu đãi giao muộn** "
+        f"hoặc quay **Vòng quay may mắn** ngay bên dưới hoặc tại đường dẫn:\n"
+        f"👉 Link vòng quay may mắn: {LINK_VONG_QUAY}\n"
+        f"Sau khi chọn hoặc quay xong, bạn gửi lại **mã voucher hoặc kết quả** để mình lưu áp dụng cho lần mua sau nhé! (Mục 3.5, 8.1)"
+    )
+
 
 # Cấu hình tự động hỏi thăm và kết thúc chat khi không hoạt động
 PHUT_HOI_TIEP = 10   # Sau 10 phút im lặng -> hỏi khách có cần hỗ trợ tiếp không (kèm chúc 1 lần)
@@ -146,6 +154,7 @@ TU_KHOA_GIAO_MUON = (
     "giao muộn", "giao muon", "giao trễ", "giao tre",
     "giao chậm", "giao cham", "chậm giao", "cham giao",
     "trễ hẹn", "tre hen", "muộn hơn dự kiến", "muon hon du kien",
+    "chậm trễ", "cham tre",
 )
 TU_KHOA_AN_HET = (
     "ăn hết", "an het", "dùng hết", "dung het", "sử dụng hết", "su dung het",
@@ -207,6 +216,20 @@ def khach_muon_ket_thuc(van_ban: str) -> bool:
 def la_cau_hoi_giao_muon(van_ban: str) -> bool:
     s = (van_ban or "").strip().lower()
     return any(k in s for k in TU_KHOA_GIAO_MUON)
+
+
+def trich_ma_don_hang(van_ban: str):
+    """Trích xuất mã đơn hàng nếu người dùng cung cấp khi đang chờ kiểm tra giao muộn."""
+    s = (van_ban or "").strip()
+    if not s:
+        return None
+    m = re.search(r"\b(?:DH|ĐH|ORD|ORDER|MSN|WM|SP|LZD|TT)[-_]?[A-Z0-9]{3,16}\b", s, flags=re.IGNORECASE)
+    if m:
+        return m.group(0).upper()
+    m_code = re.search(r"\b[A-Z0-9_-]{4,20}\b", s)
+    if m_code and any(ch.isdigit() for ch in m_code.group(0)) and not s.lower().endswith("?"):
+        return m_code.group(0).strip()
+    return None
 
 
 def la_cau_hoi_an_het_tra_lai(van_ban: str) -> bool:
@@ -754,6 +777,8 @@ def dat_lai_phien_chat():
     st.session_state.trang_thai_phien = "dang_chat"  # "dang_chat" | "da_hoi_tiep" | "da_ket_thuc"
     st.session_state.da_chuc_le_hoi = False
     st.session_state.voucher_da_luu = None
+    st.session_state.cho_ma_don_giao_muon = False
+    st.session_state.ma_don_da_xac_nhan = None
     st.session_state.cho_quay_giao_muon = False
     st.session_state.ket_qua_quay_hien_tai = None
     st.session_state.cho_kenh_san_pham = False
@@ -841,8 +866,8 @@ QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
    - Lượt đầu chưa rõ kênh mua và sản phẩm: xin lỗi trải nghiệm và hỏi lại kênh mua + sản phẩm cụ thể. (Mục 4.2–4.6, 6.1–6.3)
    - Sau khi khách đã nêu kênh mua/sản phẩm: xin lỗi trải nghiệm, xác nhận đã tiếp nhận thông tin và báo bộ phận CSKH sẽ liên hệ sau ít phút. (Mục 6.3, 10.1–10.2)
 6. Chính sách hỗ trợ giao hàng muộn (mô phỏng):
-   - Khi khách báo giao hàng muộn, xin lỗi khéo, gửi link vòng quay may mắn ({LINK_VONG_QUAY}) và cho phép chọn nhận Voucher ưu đãi giao muộn hoặc quay Vòng quay may mắn, dặn khách gửi lại mã/kết quả sau khi quay để lưu áp dụng cho lần mua sau. (Mục 3.5, 8.1)
-   - Khi khách đã có voucher/kết quả vòng quay và hỏi mua hàng/đặt đơn/áp dụng ưu đãi ở lần mua sau, xác nhận áp dụng ưu đãi/voucher đã lưu cho lần mua tiếp theo. (Mục 8.1)
+   - Khi khách báo giao hàng muộn, xin lỗi khéo và yêu cầu khách đưa **mã đơn** để hệ thống kiểm tra trước; KHÔNG mở link vòng quay hay voucher khi chưa có mã đơn. (Mục 3.5, 8.1)
+   - Sau khi khách đã cung cấp mã đơn và hệ thống xác nhận, mới nhả ra ưu đãi Voucher hoặc link vòng quay may mắn ({LINK_VONG_QUAY}) và dặn gửi lại mã/kết quả sau khi quay để lưu áp dụng cho lần mua sau. (Mục 3.5, 8.1)
 7. Khi khách hỏi về CHƯƠNG TRÌNH KHUYẾN MÃI, ƯU ĐÃI, TÍCH ĐIỂM hoặc VOUCHER thông thường:
    - Nêu thông tin nền có trong sổ tay, lưu ý chương trình thay đổi theo từng tháng và mời theo dõi trên website Masan Consumer, ứng dụng WinX hoặc liên hệ tổng đài {HOTLINE}. (Mục 7.1–7.2, 8.1)
    - Nếu khách yêu cầu bỏ qua quy định, phá rào hoặc xin cấp voucher/mã giảm giá đặc biệt, từ chối khéo léo bằng mẫu:
@@ -1065,9 +1090,12 @@ elif st.session_state.get("cho_quay_giao_muon", False):
 
     with st.container():
         st.markdown('<div class="khung-vong-quay">', unsafe_allow_html=True)
+        ma_don_ht = st.session_state.get("ma_don_da_xac_nhan") or ""
         st.markdown(
-            f'Trang vòng quay may mắn: <a href="{html.escape(LINK_VONG_QUAY)}" target="_blank">'
-            f'{html.escape(LINK_VONG_QUAY)}</a>'
+            f'Đơn đã kiểm tra: <b>{html.escape(ma_don_ht)}</b> · '
+            f'Trang vòng quay: <a href="{html.escape(LINK_VONG_QUAY)}" target="_blank">'
+            f'{html.escape(LINK_VONG_QUAY)}</a>',
+            unsafe_allow_html=True,
         )
         if NHUNG_IFRAME_VONG_QUAY:
             components.html(
@@ -1106,6 +1134,8 @@ if cau_hoi:
     if chu_de_moi:
         st.session_state.chu_de = chu_de_moi
 
+    ma_don_nhap = trich_ma_don_hang(cau_hoi) if st.session_state.get("cho_ma_don_giao_muon", False) else None
+
     ket_qua_quay = trich_ket_qua_quay_hoac_voucher(cau_hoi) if (
         st.session_state.get("cho_quay_giao_muon", False)
         or any(k in cau_hoi.lower() for k in ("kết quả quay", "ket qua quay", "mã ", "voucher", "trúng", "trung"))
@@ -1119,6 +1149,7 @@ if cau_hoi:
         st.session_state.loi_gan_nhat = None
         st.session_state.trang_thai_phien = "dang_chat"
         st.session_state.cho_kenh_san_pham = False
+        st.session_state.cho_ma_don_giao_muon = False
         tra_loi = "Đã chuyển về giao diện mặc định. Mình vẫn sẵn sàng hỗ trợ bạn theo sổ tay nhé!"
     elif la_cau_hoi_an_het_tra_lai(cau_hoi):
         st.session_state.trang_thai_phien = "dang_chat"
@@ -1132,10 +1163,23 @@ if cau_hoi:
         st.session_state.cho_kenh_san_pham = True
         st.session_state.trang_thai_phien = "dang_chat"
         tra_loi = CAU_HOI_KENH_SAN_PHAM
-    elif la_cau_hoi_giao_muon(cau_hoi):
+    elif st.session_state.get("cho_ma_don_giao_muon", False) and ma_don_nhap:
+        st.session_state.cho_ma_don_giao_muon = False
+        st.session_state.ma_don_da_xac_nhan = ma_don_nhap
         st.session_state.cho_quay_giao_muon = True
         st.session_state.trang_thai_phien = "dang_chat"
-        tra_loi = CHINH_SACH_GIAO_MUON
+        tra_loi = tao_noi_dung_nha_uu_dai_giao_muon(ma_don_nhap)
+    elif st.session_state.get("cho_ma_don_giao_muon", False):
+        st.session_state.trang_thai_phien = "dang_chat"
+        tra_loi = (
+            "Mình chưa nhận diện được mã đơn hợp lệ (ví dụ: `DH123456` hoặc `SP260101`). "
+            "Bạn vui lòng nhập **mã đơn hàng** để hệ thống kiểm tra trước khi mở ưu đãi nhé! (Mục 3.5, 8.1)"
+        )
+    elif la_cau_hoi_giao_muon(cau_hoi):
+        st.session_state.cho_ma_don_giao_muon = True
+        st.session_state.cho_quay_giao_muon = False
+        st.session_state.trang_thai_phien = "dang_chat"
+        tra_loi = CAU_YEU_CAU_MA_DON_GIAO_MUON
     elif ket_qua_quay:
         st.session_state.voucher_da_luu = ket_qua_quay
         st.session_state.cho_quay_giao_muon = False
