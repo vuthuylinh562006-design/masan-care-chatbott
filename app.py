@@ -1035,4 +1035,35 @@ if cau_hoi:
 
         uu_tien = [st.session_state.model_hieu_luc, MODEL, *MODEL_DU_PHONG]
         models_thu = list(dict.fromkeys([m for m in uu_tien if m]))
-        if not st.session_state
+        if not st.session_state.model_hieu_luc:
+            for m in lay_model_kha_dung(client, KHOA_API[:8]):
+                if m not in models_thu:
+                    models_thu.append(m)
+
+        ket_qua_box = {"model_ok": None, "loi": None}
+        with st.chat_message("assistant", avatar=ANH_BOT):
+            tra_loi = st.write_stream(
+                stream_gemini(client, models_thu, huong_dan_hien_tai, st.session_state.tin_nhan, ket_qua_box)
+            )
+
+        if ket_qua_box["model_ok"]:
+            st.session_state.model_hieu_luc = ket_qua_box["model_ok"]
+            st.session_state.loi_gan_nhat = None
+        else:
+            loi_api = ket_qua_box["loi"]
+            st.session_state.loi_gan_nhat = loi_api
+            tra_loi = (
+                "Khóa API không hợp lệ. Chủ ứng dụng hãy kiểm tra lại GEMINI_API_KEY trong Secrets."
+                if loi_api and ("API_KEY_INVALID" in loi_api or "PERMISSION_DENIED" in loi_api)
+                else f"Hệ thống đang bận. Bạn thử lại sau hoặc gọi hotline {HOTLINE} nhé."
+            )
+
+    st.session_state.moc_hoat_dong = datetime.now(GIO_VN)
+    st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": tra_loi, "gio": bay_gio()})
+    st.rerun()
+
+st.markdown(
+    '<div class="chu-thich">Bạn đang nhắn với trợ lý AI. Bản demo cho lớp học: '
+    'không gửi số thẻ, mật khẩu, mã OTP hay thông tin cá nhân thật.</div>',
+    unsafe_allow_html=True,
+)
