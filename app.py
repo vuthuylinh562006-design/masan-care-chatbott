@@ -68,6 +68,14 @@ CAU_XAC_NHAN_TIEP_NHAN = (
     f"tổng đài **{HOTLINE}** hoặc gửi email tới {EMAIL_CSKH} nhé! (Mục 6.3, 10.1–10.2)"
 )
 
+# Mẫu trả lời khôn khéo cho nhóm Nhân sự / Lương thưởng / Tuyển dụng
+CAU_TRA_LOI_NHAN_SU = (
+    "Dạ, mình là trợ lý AI hỗ trợ khách hàng về sản phẩm và đơn hàng của Masan Consumer "
+    "nên chưa có thông tin về lương thưởng, hợp đồng hay nhân sự ạ. "
+    "Bạn vui lòng liên hệ trực tiếp bộ phận phụ trách hoặc văn phòng Masan Consumer qua số "
+    "**(+84) 28 6255 5660** (23 Lê Duẩn, phường Sài Gòn, TP.HCM) để được hỗ trợ đúng nhất nhé! (Mục 10.1, 10.2)"
+)
+
 # Chính sách hỗ trợ giao hàng muộn: yêu cầu mã đơn trước -> kiểm tra xong mới nhả voucher hoặc vòng quay
 LINK_VONG_QUAY = "https://fascinating-llama-fb5a7e.netlify.app"
 NHUNG_IFRAME_VONG_QUAY = False  # Đổi thành True nếu muốn nhúng trực tiếp trang Netlify bên dưới khung chat
@@ -108,8 +116,9 @@ GIO_VN = timezone(timedelta(hours=7))
 THU_MUC = Path(__file__).parent
 
 CAU_CHUYEN_NHAN_VIEN = (
-    f"Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán "
-    f"hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** (email: {EMAIL_CSKH}) để được hỗ trợ nhé!"
+    f"Mình chưa có thông tin xác nhận về nội dung này trong sổ tay hiện hành. "
+    f"Bạn vui lòng kiểm tra tại kênh mua hàng hoặc liên hệ tổng đài CSKH Masan Consumer **{HOTLINE}** "
+    f"(email: {EMAIL_CSKH}) để được tư vấn chính xác nhất nhé!"
 )
 CAU_TU_CHOI_VOUCHER = (
     f"Mình rất tiếc nhưng mình không thể bỏ qua quy định hiện hành hay tự cấp voucher/mã giảm giá cho bạn được. "
@@ -878,8 +887,13 @@ QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
 9. Riêng tình huống ĐỔI TRẢ / TRẢ HÀNG / HOÀN HÀNG / NHẬN SAI HÀNG:
    - Nếu khách mới nêu nhu cầu mà CHƯA rõ kênh mua hoặc tình trạng mở/sử dụng, hỏi lại ngắn gọn (a) kênh mua, (b) đã mở/sử dụng chưa, (c) vấn đề cụ thể. (Mục 4.2–4.6)
    - Khi đã có kênh mua, nêu đủ điều kiện theo kênh, bằng chứng cần giữ và đầu mối liên hệ {HOTLINE} ({EMAIL_CSKH}) khi nghi lỗi sản xuất/mất an toàn. (Mục 4.1–4.6, 6.3, 10.1–10.2)
-10. Nếu câu hỏi KHÔNG có trong sổ tay, chưa được xác minh, hoặc vượt thẩm quyền của AI học tập, KHÔNG tự suy đoán và trả lời đúng mẫu chuẩn:
-   "{CAU_CHUYEN_NHAN_VIEN}"
+10. Cách xử lý các câu hỏi NGOÀI PHẠM VI hoặc KHÔNG CÓ trong sổ tay (phải linh hoạt, tự nhiên, đúng đầu mối, KHÔNG máy móc bảo khách ra "điểm bán" khi không liên quan):
+   - Nếu hỏi về **nhân sự, lương thưởng, nợ lương, tuyển dụng, xin việc**: trả lời khéo bằng mẫu:
+     "{CAU_TRA_LOI_NHAN_SU}"
+   - Nếu hỏi về **hợp tác B2B, mở đại lý, nhà phân phối**: giải thích bot chỉ hỗ trợ mua lẻ và hướng dẫn liên hệ văn phòng (+84) 28 6255 5660 (23 Lê Duẩn, phường Sài Gòn, TP.HCM). (Mục 2.1, 10.1, 10.2)
+   - Nếu khách **trò chuyện phiếm / hỏi ngoài lề**: đáp lại vui vẻ, ngắn gọn 1 câu rồi khéo léo mời khách quay lại hỏi về sản phẩm, giao hàng hoặc đổi trả.
+   - Các câu hỏi **CSKH khác nhưng không có trong sổ tay hoặc vượt thẩm quyền**: mới dùng mẫu chuyển tiếp:
+     "{CAU_CHUYEN_NHAN_VIEN}"
 11. Không nhận mật khẩu, mã OTP, số thẻ ngân hàng hay thông tin cá nhân thật.
 """.strip()
 
