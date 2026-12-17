@@ -44,7 +44,7 @@ HIEN_LOI_CHI_TIET = True
 MAX_KY_TU_SO_TAY = 250000  # đọc trọn vẹn 100% sổ tay, không cắt bớt
 
 # Chính sách hỗ trợ giao hàng muộn (voucher hoặc vòng quay may mắn)
-LINK_VONG_QUAY = "https://masanconsumer.com/vong-quay-giao-muon"
+LINK_VONG_QUAY = "https://fascinating-llama-fb5a7e.netlify.app"
 FILE_VONG_QUAY = "vong_quay_giao_muon.html"
 PHAN_THUONG_VONG_QUAY = [
     {"ten": "Voucher giảm 15.000đ đơn sau", "ma_prefix": "MSN15K", "trong_so": 30},
