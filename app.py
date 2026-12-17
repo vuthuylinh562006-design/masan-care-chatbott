@@ -7,6 +7,7 @@ rồi dán khóa API vào mục Secrets của Streamlit.
 import base64
 import html
 import os
+import random
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -31,7 +32,7 @@ CAU_HOI_GOI_Y = [
     "Tôi muốn được trả hàng",
     "Sản phẩm mở ra có mùi lạ thì xử lý thế nào?",
     "Mua ở WinMart bị lỗi thì đổi trả trong bao lâu?",
-    "Đơn online bị lỗi thì bao lâu được hoàn tiền?",
+    "Giao hàng muộn thì có ưu đãi gì không?",
 ]
 GOI_Y_O_NHAP = "Nhập câu hỏi của bạn..."
 HOTLINE = "1800 6068"
@@ -44,12 +45,20 @@ MAX_KY_TU_SO_TAY = 250000  # đọc trọn vẹn 100% sổ tay, không cắt b�
 
 # Chính sách hỗ trợ giao hàng muộn (voucher hoặc vòng quay may mắn)
 LINK_VONG_QUAY = "https://masanconsumer.com/vong-quay-giao-muon"
+FILE_VONG_QUAY = "vong_quay_giao_muon.html"
+PHAN_THUONG_VONG_QUAY = [
+    {"ten": "Voucher giảm 15.000đ đơn sau", "ma_prefix": "MSN15K", "trong_so": 30},
+    {"ten": "Freeship đơn từ 150.000đ", "ma_prefix": "MSNFREE", "trong_so": 25},
+    {"ten": "Voucher giảm 10% tối đa 25.000đ", "ma_prefix": "MSN10P", "trong_so": 20},
+    {"ten": "Tặng 1 gói snack/gia vị dùng thử", "ma_prefix": "MSNGIFT", "trong_so": 15},
+    {"ten": "Voucher giảm 30.000đ đơn từ 200.000đ", "ma_prefix": "MSN30K", "trong_so": 10},
+]
+
 CHINH_SACH_GIAO_MUON = (
     f"Mình rất tiếc vì đơn hàng của bạn bị giao muộn hơn dự kiến! "
     f"Để hỗ trợ thêm (chính sách mô phỏng cho dự án), bạn có thể chọn nhận **Voucher ưu đãi giao muộn** "
-    f"hoặc tham gia **Vòng quay may mắn** tại đường dẫn dưới đây:\n"
-    f"👉 Link vòng quay may mắn: {LINK_VONG_QUAY}\n"
-    f"Sau khi quay xong, bạn gửi lại **mã voucher hoặc kết quả vòng quay** vào khung chat này nhé — "
+    f"hoặc quay **Vòng quay may mắn** ngay bên dưới (hoặc mở link: {LINK_VONG_QUAY}). "
+    f"Sau khi quay xong, bạn gửi lại **mã voucher hoặc kết quả vòng quay** cho mình — "
     f"mình sẽ lưu lại và xác nhận áp dụng cho lần mua sau của bạn. (Mục 3.5, 8.1)"
 )
 
@@ -112,11 +121,6 @@ TU_KHOA_GIAO_MUON = (
     "giao chậm", "giao cham", "chậm giao", "cham giao",
     "trễ hẹn", "tre hen", "muộn hơn dự kiến", "muon hon du kien",
 )
-TU_KHOA_MUA_TIEP = (
-    "mua hàng", "mua hang", "đặt hàng", "dat hang",
-    "lần mua sau", "lan mua sau", "đơn mới", "don moi",
-    "thanh toán", "thanh toan", "áp dụng voucher", "ap dung voucher",
-)
 
 SANTA_SVG = (
     '<svg class="santa-svg" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg">'
@@ -167,6 +171,20 @@ def la_cau_hoi_giao_muon(van_ban: str) -> bool:
     return any(k in s for k in TU_KHOA_GIAO_MUON)
 
 
+def quay_phan_thuong_ngau_nhien():
+    tong = sum(item["trong_so"] for item in PHAN_THUONG_VONG_QUAY)
+    r = random.uniform(0, tong)
+    tich_luy = 0
+    chon = PHAN_THUONG_VONG_QUAY[0]
+    for item in PHAN_THUONG_VONG_QUAY:
+        tich_luy += item["trong_so"]
+        if r <= tich_luy:
+            chon = item
+            break
+    ma = f"{chon['ma_prefix']}-{random.randint(1000, 9999)}"
+    return f"{chon['ten']} (Mã: {ma})"
+
+
 def trich_ket_qua_quay_hoac_voucher(van_ban: str):
     """Nhận diện mã voucher hoặc kết quả vòng quay khách gửi lại sau khi quay."""
     s = (van_ban or "").strip()
@@ -176,11 +194,11 @@ def trich_ket_qua_quay_hoac_voucher(van_ban: str):
         for k in (
             "mã", "ma ", "voucher", "quay", "trúng", "trung",
             "giảm", "giam", "ưu đãi", "uu dai", "quà", "qua ",
-            "freeship", "miễn phí ship", "mien phi ship", "spin", "luck",
+            "freeship", "miễn phí ship", "mien phi ship", "spin", "luck", "msn",
         )
     )
-    ma_khop = re.search(r"\b[A-Z0-9]{4,20}\b", s)
-    if co_dau_hieu_quay or (ma_khop and len(s) <= 40 and not s_low.endswith("?")):
+    ma_khop = re.search(r"\b[A-Z0-9-]{4,24}\b", s)
+    if co_dau_hieu_quay or (ma_khop and len(s) <= 45 and not s_low.endswith("?")):
         if co_dau_hieu_quay or (ma_khop and any(c.isdigit() for c in ma_khop.group(0))):
             return s
     return None
@@ -322,6 +340,17 @@ header[data-testid="stHeader"] {{ display: none; }}
 .st-key-nut-noel button, .st-key-nut-tet button, .st-key-nut-thuong button, .st-key-nut-reset button {{
   border-radius: 999px; border: 1px solid var(--duong); background: var(--the);
   color: var(--chu); font-size: 12px; padding: 2px 10px; min-height: 30px;
+}}
+
+.khung-vong-quay {{
+  margin: 8px 0 12px 36px; padding: 14px 16px; border-radius: 16px;
+  background: var(--the); border: 1px solid var(--duong);
+  box-shadow: 0 6px 18px rgba(15, 45, 78, 0.06);
+}}
+.kq-quay-box {{
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(220, 38, 38, 0.06); border: 1px dashed rgba(185, 28, 28, 0.4);
+  font-size: 14px; color: var(--chu);
 }}
 
 [data-testid="stBottom"] > div {{ background: {bottom_bg_css}; }}
@@ -678,6 +707,7 @@ def dat_lai_phien_chat():
     st.session_state.da_chuc_le_hoi = False
     st.session_state.voucher_da_luu = None
     st.session_state.cho_quay_giao_muon = False
+    st.session_state.ket_qua_quay_hien_tai = None
 
 
 with st.container(horizontal=True):
@@ -939,6 +969,9 @@ st.markdown(f'<div class="ngay">{nhan_ngay}</div>', unsafe_allow_html=True)
 for tin in st.session_state.tin_nhan:
     hien_tin(tin["vai"], tin["noi_dung"], tin["gio"])
 
+if st.session_state.get("voucher_da_luu"):
+    st.success(f"Ưu đãi đã lưu áp dụng cho lần mua sau: **{st.session_state.voucher_da_luu}**")
+
 if HIEN_LOI_CHI_TIET and st.session_state.loi_gan_nhat:
     st.error(f"Chi tiết lỗi API: {st.session_state.loi_gan_nhat}")
 
@@ -970,9 +1003,27 @@ if st.session_state.trang_thai_phien == "da_hoi_tiep":
 elif st.session_state.get("cho_quay_giao_muon", False):
     with st.container(key="chon-giao-muon", horizontal=True):
         if st.button("🎁 Nhận Voucher giao muộn", key="nut-nhan-voucher"):
-            cau_hoi = "Tôi chọn nhận Voucher ưu đãi giao muộn và đã mở link vòng quay"
-        if st.button("🎡 Mở Vòng quay may mắn", key="nut-mo-vong-quay"):
-            cau_hoi = f"Tôi muốn mở vòng quay may mắn tại {LINK_VONG_QUAY}"
+            ma_vc = f"MSNGM-{random.randint(1000, 9999)}"
+            st.session_state.ket_qua_quay_hien_tai = f"Voucher ưu đãi giao muộn (Mã: {ma_vc})"
+        if st.button("🎡 Quay Vòng quay may mắn", key="nut-quay-ngay"):
+            st.session_state.ket_qua_quay_hien_tai = quay_phan_thuong_ngau_nhien()
+        st.link_button("🔗 Mở trang vòng quay", LINK_VONG_QUAY)
+
+    with st.container():
+        st.markdown('<div class="khung-vong-quay">', unsafe_allow_html=True)
+        st.caption(f"Vòng quay may mắn hỗ trợ giao muộn · Link: {LINK_VONG_QUAY}")
+        if (THU_MUC / FILE_VONG_QUAY).is_file():
+            with st.expander("🎡 Quay trực tiếp ngay tại đây"):
+                components.html((THU_MUC / FILE_VONG_QUAY).read_text(encoding="utf-8"), height=540, scrolling=True)
+        if st.session_state.get("ket_qua_quay_hien_tai"):
+            kq_hien_tai = st.session_state.ket_qua_quay_hien_tai
+            st.markdown(
+                f'<div class="kq-quay-box">Kết quả vừa quay/chọn: <b>{html.escape(kq_hien_tai)}</b></div>',
+                unsafe_allow_html=True,
+            )
+            if st.button("📨 Gửi kết quả & mã này cho bot để lưu lần mua sau", key="nut-gui-kq-quay"):
+                cau_hoi = f"Mình gửi kết quả quay/voucher giao muộn: {kq_hien_tai}"
+        st.markdown('</div>', unsafe_allow_html=True)
 elif len(st.session_state.tin_nhan) == 1 and CAU_HOI_GOI_Y:
     with st.container(key="goi-y", horizontal=True):
         for i, goi_y in enumerate(CAU_HOI_GOI_Y):
@@ -995,12 +1046,10 @@ if cau_hoi:
     if chu_de_moi:
         st.session_state.chu_de = chu_de_moi
 
-    ket_qua_quay = trich_ket_qua_quay_hoac_voucher(cau_hoi) if st.session_state.get("cho_quay_giao_muon", False) else (
-        cau_hoi if (
-            any(k in cau_hoi.lower() for k in ("mã ", "voucher", "trúng", "trung", "quay được", "quay duoc", "giảm ", "giam "))
-            and not cau_hoi.strip().endswith("?")
-        ) else None
-    )
+    ket_qua_quay = trich_ket_qua_quay_hoac_voucher(cau_hoi) if (
+        st.session_state.get("cho_quay_giao_muon", False)
+        or any(k in cau_hoi.lower() for k in ("kết quả quay", "ket qua quay", "mã ", "voucher", "trúng", "trung"))
+    ) and not cau_hoi.strip().endswith("?") else None
 
     if khach_muon_ket_thuc(cau_hoi):
         st.session_state.tin_nhan.append({"vai": "assistant", "noi_dung": CAU_CAM_ON_KET_THUC, "gio": bay_gio()})
@@ -1017,6 +1066,7 @@ if cau_hoi:
     elif ket_qua_quay:
         st.session_state.voucher_da_luu = ket_qua_quay
         st.session_state.cho_quay_giao_muon = False
+        st.session_state.ket_qua_quay_hien_tai = None
         st.session_state.trang_thai_phien = "dang_chat"
         tra_loi = (
             f"Mình đã lưu ưu đãi/kết quả **{html.escape(ket_qua_quay)}** cho bạn rồi nhé! "
