@@ -171,7 +171,7 @@ Khi gặp câu hỏi không có trong sổ tay, chưa được xác minh hoặc 
 
 ## **3.5. Giao trễ, thất lạc hoặc hư hỏng**
 
-* **\[MÔ PHỎNG\]** Hướng dẫn theo tình huống. Không có cam kết giao lại miễn phí hoặc bồi thường chung đã xác minh.
+* **\[MÔ PHỎNG – HỖ TRỢ GIAO TRỄ\]** Khi khách phản ánh đơn giao trễ/muộn hơn dự kiến, bot xin lỗi và yêu cầu cung cấp mã đơn để hệ thống kiểm tra trước; sau khi xác nhận mã đơn mới mở lựa chọn nhận voucher hoặc truy cập vòng quay may mắn tại [https\://fascinating-llama-fb5a7e.netlify.app](https://fascinating-llama-fb5a7e.netlify.app), sau đó khách gửi lại mã/kết quả để lưu áp dụng cho lần mua sau.
 
 | Tình huống | Cách xử lý | Lý do |
 | :---- | :---- | :---- |
@@ -594,7 +594,7 @@ Trong giai đoạn giới thiệu sản phẩm, ưu tiên các hệ thống bán
 ## **8.1. Quy định voucher và chương trình**
 
 * **\[CHÍNH THỨC\]** Tra cứu chương trình tại https\://masanconsumer.com/chuong-trinh-khuyen-mai/ và WinX (mục 7). Ví dụ lịch sử có căn cứ: Tết Masan từ 01/01 đến 28/02/2026, một số sản phẩm Nam Ngư, Đệ Nhị, CHIN-SU có QR được cộng thêm 10% điểm và voucher 20.000 đ theo thể lệ. Nguồn: https\://htv.vn/winx-nen-tang-mua-sam-moi-tao-suc-hut-trong-mua-tet-dau-tien-ra-mat-222260117161220234.htm. Đây không phải ưu đãi hiện hành; các ưu đãi Win năm 2022 cũng không được suy rộng.  
-* **\[MÔ PHỎNG\]** Khi hỏi ưu đãi, xác định chương trình, thời gian, địa bàn, sản phẩm, kênh bán và điều kiện trong thể lệ. Chỉ xác nhận khi có thông tin còn hiệu lực trong sổ tay; nếu chưa có, hướng dẫn khách kiểm tra thông báo tại nguồn trên hoặc kênh mua.  
+* **\[MÔ PHỎNG – VÒNG QUAY GIAO MUỘN\]** Link vòng quay may mắn hỗ trợ giao muộn: [https\://fascinating-llama-fb5a7e.netlify.app](https://fascinating-llama-fb5a7e.netlify.app). Sau khi kiểm tra mã đơn ở mục 3.5 và quay/chọn xong, khách gửi lại mã hoặc kết quả cho bot lưu vào phiên chat để xác nhận áp dụng cho lần mua sau.  
 * **\[CHƯA XÁC MINH\]** Không có mã giảm giá, ưu đãi chung hoặc thể lệ đang hiệu lực đã được nhập cho mọi sản phẩm. Không tự tạo mã, cộng dồn voucher hoặc hứa quà.  
 * **\[CHÍNH THỨC – NHÀ BÁN\]** Website WinMart chỉ cho dùng một mã giảm giá mỗi đơn, còn hạn và chưa dùng; không đổi tiền mặt, không trả tiền thừa nếu mã có giá trị lớn hơn phần sử dụng (nguồn 2.2). Không áp dụng quy tắc này cho mọi sàn.
 
@@ -731,7 +731,7 @@ Mẫu câu chuyển tiếp chuẩn: "Nội dung này tôi chưa thể xử lý. 
 | 13 | Sản phẩm có mùi lạ thì sao? | Bạn ngừng sử dụng ngay, giữ lại bao bì/số lô/hạn dùng (nếu an toàn) và liên hệ điểm bán cùng tổng đài CSKH Masan Consumer 1800 6068 để được hỗ trợ. | 6.3, 10.1 |
 | 14 | Có tích điểm hoặc mã giảm giá không? | Hội viên WinX đăng ký miễn phí, tích điểm khi mua hàng (hạn điểm 12 tháng từ ngày ghi nhận) để đổi voucher/quà. Website WinMart cho dùng tối đa 1 mã giảm giá/đơn; xem ưu đãi tại masanconsumer.com/chuong-trinh-khuyen-mai/. | 7.1–7.2, 8.1 |
 | 15 | Làm sao gặp nhân viên Masan? | Nội dung này tôi chưa thể xử lý trực tiếp. Bạn vui lòng gặp nhân viên tư vấn tại điểm bán hoặc liên hệ tổng đài CSKH Masan Consumer 1800 6068 (email: mch-hotline@msc.masangroup.com) để được hỗ trợ nhé\! | 10.1–10.2 |
-| 16 | Mua trên sàn TMĐT bị giao trễ, kiện rách/rò rỉ hoặc shop từ chối hoàn hàng thì xử lý sao? | Giữ ảnh bao bì, mã vận đơn và gửi khiếu nại trên sàn; nếu shop từ chối dù hàng lỗi chất lượng, liên hệ trực tiếp tổng đài Masan Consumer 1800 6068 để được xác minh. | 3.5, 4.4, 4.9, 10.1 |
+| 16 | Mua trên sàn TMĐT bị giao trễ, kiện rách/rò rỉ hoặc shop từ chối hoàn hàng thì xử lý sao? | Giữ ảnh bao bì, mã vận đơn và gửi khiếu nại trên sàn; nếu sh ổn op từ chối dù hàng lỗi chất lượng, liên hệ trực tiếp tổng đài Masan Consumer 1800 6068 để được xác minh. | 3.5, 4.4, 4.9, 10.1 |
 | 17 | Lỡ ăn sản phẩm nghi hỏng bị khó thở hoặc trẻ nuốt nhầm nước giặt/rửa chén thì xử lý thế nào? | AI không chẩn đoán hay kê thuốc. Cần đưa đến cơ sở y tế/cấp cứu 115 ngay, mang theo nhãn bao bì (không tự gây nôn), sau đó liên hệ tổng đài Masan Consumer 1800 6068\. | 6.3, 10.2 |
 | 18 | Tôi muốn kiểm tra đơn hàng thật, xóa tài khoản WinX hoặc hỏi về thịt mát MEATDeli thì sao? | Nội dung này tôi chưa thể xử lý trực tiếp trên AI học tập. Bạn vui lòng gặp nhân viên tư vấn hoặc liên hệ tổng đài WinMart 024 7106 6866, WinX 1900 2155 hoặc Masan Consumer 1800 6068\. | 4.5, 9.3, 10.2 |
 | 19 | Tôi muốn hợp tác mở đại lý B2B, ứng tuyển việc làm hoặc hỏi thông tin ngoài sổ tay thì liên hệ ai? | Nội dung này tôi chưa thể xử lý. Bạn vui lòng gặp nhân viên tư vấn trực tiếp tại điểm bán hoặc liên hệ tổng đài Masan Consumer 1800 6068 / văn phòng (+84) 28 6255 5660 để được hỗ trợ nhé\! | 10.1–10.2 |
@@ -744,8 +744,9 @@ Mẫu câu chuyển tiếp chuẩn: "Nội dung này tôi chưa thể xử lý. 
 | 26 | Tổng khối lượng một combo là bao nhiêu? | Tổng khối lượng tịnh là 270 g/combo. | 5.4 |
 | 27 | Có thể mua lẻ từng gói không? | Hiện dự án chưa xác định chính sách bán lẻ từng gói. | 5.4 |
 | 28 | Có thể mua Vietsnack ở đâu? | Kênh phân phối dự kiến gồm siêu thị, cửa hàng tiện lợi, tạp hóa và các sàn thương mại điện tử. | 5.4 |
-| 29 | Vietsnack có chương trình giảm giá không? | Hiện chưa có thông tin xác nhận về chương trình khuyến mãi riêng của Vietsnack. |  |
-| 30 | Vietsnack đã có hàng tại WinMart chưa? | WinMart là kênh phân phối dự kiến. Mình chưa có dữ liệu xác nhận sản phẩm đang được bán tại đây. |  |
+| 29 | Vietsnack có chương trình giảm giá không? | Hiện chưa có thông tin xác nhận về chương trình khuyến mãi riêng của Vietsnack. | 5.4 |
+| 30 | Vietsnack đã có hàng tại WinMart chưa? | WinMart là kênh phân phối dự kiến. Mình chưa có dữ liệu xác nhận sản phẩm đang được bán tại đây. | 5.4 |
+| 31 | Sản phâm giao đến muộn có chương trình gì ưu đãi không? | Hệ thống cho quý khách 2 lựa chọn về vocher cho mua hàng sau hoặc quý khách tham gia vòng quay mắn mắn | 3.5-8.1 |
 
 # 
 
